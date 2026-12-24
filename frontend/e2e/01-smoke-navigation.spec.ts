@@ -41,26 +41,34 @@ test.describe('Smoke & Navigation', () => {
     for (const tab of tabs) {
       await page.getByText(tab.label, { exact: false }).first().click();
       await page.waitForTimeout(400);
-      await expect(page.locator('main, [class*="flex-1"]')).toContainText(tab.content, {
+      // getByRole('main') - the old `main, [class*="flex-1"]` matched 3 elements
+      // (nav, layout div, main) and failed strict mode.
+      await expect(page.getByRole('main')).toContainText(tab.content, {
         timeout: 5000,
       });
     }
   });
 
   test('sidebar toggle hides and reveals navigation', async ({ page }) => {
+    // The toggle only has a visible effect below the md breakpoint: on desktop
+    // the aside is pinned with md:translate-x-0 and overlays the header button.
+    await page.setViewportSize({ width: 480, height: 800 });
     await page.goto('/');
     const sidebar = page.locator('aside');
     await expect(sidebar).toBeVisible();
 
-    // Toggle sidebar via header button
-    const toggleBtn = page.locator('header button').first();
-    await toggleBtn.click();
+    // The reliable toggle below md is the floating button (the header button
+    // sits under the open aside). The aside hides via transform, not
+    // display:none, so assert the class instead of toBeHidden().
+    const toggle = page.locator('button[aria-label="Toggle Sidebar"]');
+    await toggle.click();
     await page.waitForTimeout(400);
+    await expect(sidebar).toHaveClass(/-translate-x-full/);
 
     // Re-toggle to show
-    await toggleBtn.click();
+    await toggle.click();
     await page.waitForTimeout(400);
-    await expect(sidebar).toBeVisible();
+    await expect(sidebar).not.toHaveClass(/-translate-x-full/);
   });
 
   test('header shows infrastructure status badges', async ({ page }) => {

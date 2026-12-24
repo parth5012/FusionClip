@@ -1,4 +1,13 @@
-import { test, expect, API_BASE, apiFetchMediaCatalog, navigateToTab } from './fixtures';
+import {
+  test,
+  expect,
+  API_BASE,
+  TEST_FILES,
+  apiFetchMediaCatalog,
+  apiResetSecrets,
+  apiUploadFile,
+  navigateToTab,
+} from './fixtures';
 
 /**
  * Suite 5 — Generation Triggers & Media Catalog
@@ -8,6 +17,12 @@ import { test, expect, API_BASE, apiFetchMediaCatalog, navigateToTab } from './f
  */
 test.describe('Generation & Catalog', () => {
   const generatedFiles: string[] = [];
+
+  // Keys saved by earlier specs are server-side now; a leftover invalid key
+  // turns generation calls into provider 400s. Reset for isolation.
+  test.beforeEach(async () => {
+    await apiResetSecrets();
+  });
 
   test.afterAll(async () => {
     // Cleanup generated files
@@ -121,14 +136,19 @@ test.describe('Generation & Catalog', () => {
   });
 
   test('media search endpoint performs text-based search fallback', async () => {
-    // Search for assets with "ElevenLabs" in the title (from audio generation)
-    const results = await apiFetchMediaCatalog('ElevenLabs', 10);
+    // Self-seed a uniquely named asset: vector ranking can legitimately put
+    // unrelated assets first, so only a literal title match is deterministic.
+    const probe = `e2e-search-probe-${Date.now()}.png`;
+    await apiUploadFile(probe, TEST_FILES.image.buffer, TEST_FILES.image.mime);
+    generatedFiles.push(probe);
 
+    const results = await apiFetchMediaCatalog('e2e-search-probe', 10);
     expect(Array.isArray(results)).toBeTruthy();
-    // If audio was generated, search should find it by title
-    if (results.length > 0) {
-      expect(results[0].title).toContain('ElevenLabs');
-    }
+    expect(
+      results.some(
+        (r: any) => String(r.title).includes('e2e-search-probe') || String(r.file_path).includes(probe),
+      ),
+    ).toBeTruthy();
   });
 
   test('media search with unknown query returns empty or vector-matched set', async () => {
@@ -138,26 +158,25 @@ test.describe('Generation & Catalog', () => {
   });
 
   test('generation panel UI shows feature cards and API key requirement warnings', async ({ page }) => {
-    // Clear API keys to see warnings
+    // API keys are reset server-side in beforeEach, so warnings show.
     await page.goto('/');
-    await page.evaluate(() => localStorage.removeItem('fusionclip-settings'));
-    await page.reload();
-
     await navigateToTab(page, 'Generative AI');
 
-    // Should show generation panel content
-    await expect(page.getByText('Generation', { exact: false })).toBeVisible({ timeout: 10000 });
+    // Should show generation panel content (heading, not the many "Generation" texts)
+    await expect(
+      page.getByRole('heading', { name: /Generative AI Intelligence Suite/i }),
+    ).toBeVisible({ timeout: 10000 });
 
     // Should show API key requirement warning
-    await expect(page.getByText(/API Key/i)).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText('API Key Configuration Required')).toBeVisible({ timeout: 5000 });
 
     // Should show feature cards
-    await expect(page.getByText('Google Gemini', { exact: false })).toBeVisible();
-    await expect(page.getByText('ElevenLabs', { exact: false })).toBeVisible();
-    await expect(page.getByText('Flux', { exact: false }).or(page.getByText('SDXL', { exact: false }))).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Google Gemini' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ElevenLabs' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Flux \/ SDXL Sandbox/ })).toBeVisible();
   });
 
-  test('generation panel UI triggers text generation and renders completion with library link', async ({ page }) => {
+  test('generation panel UI triggers text generation and renders completion with text output', async ({ page }) => {
     await page.goto('/');
     await navigateToTab(page, 'Generative AI');
 
@@ -174,9 +193,10 @@ test.describe('Generation & Catalog', () => {
     // Verify completion message appears
     await expect(page.getByText('Generation completed successfully', { exact: false })).toBeVisible({ timeout: 15000 });
 
-    // Verify S3 library action button is present
-    const libraryBtn = page.getByRole('button', { name: /View in S3 Library/i });
-    await expect(libraryBtn).toBeVisible();
+    // Text modality renders the storyboard output block. The "View in S3
+    // Library" footer is only rendered for a successful non-text generation
+    // with a URL, which needs a provider key or GPU (see coverage exclusion).
+    await expect(page.getByText('Gemini Storyboard Output:')).toBeVisible();
   });
 
   test('catalog panel UI loads and shows search interface', async ({ page }) => {
@@ -184,7 +204,7 @@ test.describe('Generation & Catalog', () => {
     await navigateToTab(page, 'Catalog Search');
 
     // Should show catalog content
-    await expect(page.getByText('Catalog', { exact: false })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: 'Unified Media Catalog' })).toBeVisible({ timeout: 10000 });
 
     // Should have a search input
     const searchInput = page.locator('input[type="text"], input[placeholder*="search" i], input[placeholder*="query" i]');
@@ -206,9 +226,7 @@ test.describe('Generation & Catalog', () => {
       await page.waitForTimeout(3000);
 
       // Results area should update (either show results or "no results")
-      const mainContent = page.locator('main, [class*="flex-1"]');
-      const hasContent = await mainContent.isVisible();
-      expect(hasContent).toBeTruthy();
+      await expect(page.getByRole('main')).toBeVisible();
     }
   });
 
