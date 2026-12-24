@@ -1,0 +1,124 @@
+[
+  {
+    "id": "COLAB-1",
+    "area": "Colab Bridge",
+    "situation": "POST /api/colab/metrics stores a notebook report that GET returns as connected with derived percentages",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "POST /api/colab/metrics stores a notebook report that GET returns as connected"
+  },
+  {
+    "id": "COLAB-2",
+    "area": "Colab Bridge",
+    "situation": "POST /api/colab/metrics rejects missing fields and non-numeric values with 422",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "POST /api/colab/metrics rejects missing fields and non-numeric values"
+  },
+  {
+    "id": "COLAB-3",
+    "area": "Colab Bridge",
+    "situation": "POST /api/colab/metrics without the shared bridge token (or a wrong one) returns 401",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "POST /api/colab/metrics without the bridge token returns 401"
+  },
+  {
+    "id": "COLAB-4",
+    "area": "Colab Bridge",
+    "situation": "GET /api/colab/metrics reports disconnected once a report is older than the 10s staleness window",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "GET /api/colab/metrics reports disconnected once a report is older than 10s"
+  },
+  {
+    "id": "COLAB-5",
+    "area": "Colab Bridge",
+    "situation": "GET /api/colab/tasks/pending returns the empty queue shape {\"task\": null}",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "GET /api/colab/tasks/pending returns the empty queue shape"
+  },
+  {
+    "id": "COLAB-6",
+    "area": "Colab Bridge",
+    "situation": "Colab task endpoints (pending, update) reject requests without the bridge token",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "Colab task endpoints reject requests without the bridge token"
+  },
+  {
+    "id": "COLAB-7",
+    "area": "Colab Bridge",
+    "situation": "POST /api/colab/tasks/update for an unknown task id is acknowledged but creates no task row",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "POST /api/colab/tasks/update for an unknown task id succeeds without creating a task row"
+  },
+  {
+    "id": "COLAB-8",
+    "area": "Colab Bridge",
+    "situation": "POST /api/colab/tasks/update relays PROCESSING progress and a FAILED update (progress forced to 0) to the task websocket",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "POST /api/colab/tasks/update relays progress and failure to the task websocket"
+  },
+  {
+    "id": "COLAB-9",
+    "area": "Colab Bridge",
+    "situation": "ws/colab accepts an authenticated bridge, ingests a metrics frame, and flips tunnel status running then disconnected on close",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "ws/colab accepts an authenticated bridge, ingests metrics, and flips tunnel status on close"
+  },
+  {
+    "id": "COLAB-10",
+    "area": "Colab Bridge",
+    "situation": "ws/colab refuses a connection with an invalid token (never opens, closes)",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "ws/colab refuses a connection with an invalid token"
+  },
+  {
+    "id": "COLAB-11",
+    "area": "Colab Bridge",
+    "situation": "ws/colab closes after a malformed (non-JSON) message and marks the tunnel disconnected",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "ws/colab closes and marks the tunnel disconnected after a malformed message"
+  },
+  {
+    "id": "COLAB-12",
+    "area": "Colab Bridge",
+    "situation": "POST /api/colab/tunnel persists URL and status transitions (running, disconnected) reflected by GET /api/settings",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "POST /api/colab/tunnel persists URL and status that GET /api/settings reflects"
+  },
+  {
+    "id": "COLAB-13",
+    "area": "Colab Bridge",
+    "situation": "POST /api/colab/tunnel stores trycloudflare, ngrok and arbitrary strings verbatim (no server-side URL validation)",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "POST /api/colab/tunnel stores trycloudflare, ngrok and garbage URLs verbatim"
+  },
+  {
+    "id": "COLAB-14",
+    "area": "Colab Bridge",
+    "situation": "Monitor panel shows Colab metrics (connected badge, active task, VRAM and CPU values) posted by the notebook",
+    "spec": "17-colab-bridge.spec.ts",
+    "test": "Monitor panel shows Colab metrics posted by the notebook"
+  },
+  {
+    "id": "COLAB-EX-1",
+    "area": "Colab Bridge",
+    "situation": "garbage tunnel URL rejected while trycloudflare/ngrok URLs are accepted",
+    "excluded": "No URL validation exists in the backend (POST /api/colab/tunnel stores any string) or in SettingsPanel/tunnel.ts. Rejection cannot be asserted; COLAB-13 pins the actual verbatim-passthrough behavior instead."
+  },
+  {
+    "id": "COLAB-EX-2",
+    "area": "Colab Bridge",
+    "situation": "tasks/update mutates an existing DB-backed Task row (status, progress, error)",
+    "excluded": "The e2e suite has no supported way to seed a Task row without racing a live Celery worker; task rows are created only by workers. The observable relay path is covered by COLAB-8 and the no-row behavior by COLAB-7."
+  },
+  {
+    "id": "COLAB-EX-3",
+    "area": "Colab Bridge",
+    "situation": "ws/colab relays queued colab_dispatches to the notebook",
+    "excluded": "Requires seeding the colab_pending_tasks_http Redis list / colab_dispatches channel, which is only populated by a running Celery worker executing a colab-routed task. Not reproducible deterministically from e2e without Redis access."
+  },
+  {
+    "id": "COLAB-EX-4",
+    "area": "Colab Bridge",
+    "situation": "Settings panel Connect/Disconnect toggle and endpoint save UI",
+    "excluded": "Duplicate of existing rows EXIST-04-027/028 (tunnel endpoint save survives reload, Connect toggle persists intent) in 04-settings-configuration.spec.ts."
+  }
+]
