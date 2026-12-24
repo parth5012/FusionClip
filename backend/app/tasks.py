@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 import traceback
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -200,9 +201,12 @@ def _handle_task_failure(task_id: str, e: Exception, max_retries: int) -> bool:
 
 # Fast task endpoint
 @celery.task(bind=True, name="app.tasks.process_media_fast", max_retries=3)
-def process_media_fast(self, object_name: str, task_type: str = "thumbnail"):
+def process_media_fast(self, object_name: str, task_type: str = "thumbnail", task_id: str = None):
     logger.info(f"Processing fast task: {task_type} {object_name}")
-    task_id = self.request.id
+    # Called directly by process_multimedia_task, __call__ loses the request
+    # context, so the dispatcher passes its id explicitly. Fall back to a
+    # fresh uuid rather than inserting a NULL task_id (NOT NULL constraint).
+    task_id = task_id or self.request.id or str(uuid.uuid4())
     retry_count = self.request.retries
 
     db = SessionLocal()
@@ -213,6 +217,9 @@ def process_media_fast(self, object_name: str, task_type: str = "thumbnail"):
         db.add(db_task)
         db.commit()
     else:
+        # Signal handlers pre-create the row under the full Celery name;
+        # stamp the short task_type so the dashboard type filter can match.
+        db_task.name = task_type
         db_task.retry_count = retry_count
         db_task.status = "PROCESSING"
         db.commit()
@@ -224,10 +231,13 @@ def process_media_fast(self, object_name: str, task_type: str = "thumbnail"):
             time.sleep(1.0)
             percent = int((i / steps) * 100)
 
-            self.update_state(
-                state="PROGRESS",
-                meta={"percent": percent, "status": f"Running fast step {i}/{steps}"}
-            )
+            # No request id when invoked via __call__ from the dispatcher;
+            # progress still flows through Redis + the Task row below.
+            if self.request.id:
+                self.update_state(
+                    state="PROGRESS",
+                    meta={"percent": percent, "status": f"Running fast step {i}/{steps}"}
+                )
 
             update_payload = {
                 "task_id": task_id,
@@ -259,7 +269,7 @@ def process_media_fast(self, object_name: str, task_type: str = "thumbnail"):
     except Exception as e:
         logger.error(f"Error executing fast task {task_id}: {e}")
         should_retry = _handle_task_failure(task_id, e, max_retries=3)
-        if should_retry:
+        if should_retry and self.request.id:
             raise self.retry(
                 exc=e,
                 countdown=exponential_backoff(self.request.retries + 1)
@@ -305,7 +315,9 @@ def record_upscaled_asset(db, object_name: str, processed_name: str, processed_u
 @celery.task(bind=True, name="app.tasks.process_media_heavy", max_retries=3)
 def process_media_heavy(self, object_name: str, task_type: str = "transcode", **upscale_kwargs):
     logger.info(f"Processing heavy task: {task_type} {object_name}")
-    task_id = self.request.id
+    # See process_media_fast: dispatcher passes its id explicitly; never
+    # insert a NULL task_id.
+    task_id = upscale_kwargs.pop("task_id", None) or self.request.id or str(uuid.uuid4())
     retry_count = self.request.retries
 
     try:
@@ -483,10 +495,10 @@ def process_media_heavy(self, object_name: str, task_type: str = "transcode", **
                     "error": str(e),
                 }))
                 raise
-        return _original_process_media_heavy(self, object_name, task_type, params)
+        return _original_process_media_heavy(self, object_name, task_type, params, task_id=task_id)
     except Exception as e:
         should_retry = _handle_task_failure(task_id, e, max_retries=3)
-        if should_retry:
+        if should_retry and self.request.id:
             countdown = exponential_backoff(retry_count)
             raise self.retry(countdown=countdown, exc=e)
         raise
@@ -494,7 +506,9 @@ def process_media_heavy(self, object_name: str, task_type: str = "transcode", **
 
 def _publish_task_progress(task_id: str, percent: int, status_text: str, celery_task=None):
     """Update Celery state, the Redis pub/sub feed, and the Task row with progress."""
-    if celery_task is not None:
+    # celery_task may be a bound task invoked via __call__ (dispatcher path),
+    # whose request has no id - update_state would raise ValueError.
+    if celery_task is not None and getattr(getattr(celery_task, "request", None), "id", None):
         celery_task.update_state(state="PROGRESS", meta={"percent": percent, "status": status_text})
     redis_client.publish("task_updates", json.dumps({
         "task_id": task_id, "status": "PROCESSING", "progress": percent, "error": None
@@ -640,9 +654,9 @@ def run_video_upscale_task(
         scratchpad.remove_path(upscaled_dir)
 
 
-def _original_process_media_heavy(self, object_name: str, task_type: str = "transcode", params=None):
+def _original_process_media_heavy(self, object_name: str, task_type: str = "transcode", params=None, task_id: str = None):
     logger.info(f"Processing heavy task: {task_type} {object_name}")
-    task_id = self.request.id
+    task_id = task_id or self.request.id or str(uuid.uuid4())
 
     temp_in = scratchpad.get_temp_path(suffix="_in.mp4")
     temp_out = scratchpad.get_temp_path(suffix="_out.mp4")
@@ -652,6 +666,11 @@ def _original_process_media_heavy(self, object_name: str, task_type: str = "tran
     if not db_task:
         db_task = Task(task_id=task_id, name=task_type, status="PROCESSING", progress=0)
         db.add(db_task)
+        db.commit()
+    else:
+        # See process_media_fast: stamp the short type for the dashboard filter.
+        db_task.name = task_type
+        db_task.status = "PROCESSING"
         db.commit()
     db.close()
 
@@ -695,7 +714,7 @@ def _original_process_media_heavy(self, object_name: str, task_type: str = "tran
     except Exception as e:
         logger.error(f"Error executing heavy task {task_id}: {e}")
         should_retry = _handle_task_failure(task_id, e, max_retries=3)
-        if should_retry:
+        if should_retry and self.request.id:
             raise self.retry(
                 exc=e,
                 countdown=exponential_backoff(self.request.retries + 1)
@@ -710,9 +729,9 @@ def _original_process_media_heavy(self, object_name: str, task_type: str = "tran
 @celery.task(bind=True)
 def process_multimedia_task(self, object_name: str, task_type: str = "transcode", **upscale_kwargs):
     if task_type in ["thumbnail", "waveform"]:
-        return process_media_fast(object_name, task_type)
+        return process_media_fast(object_name, task_type, task_id=self.request.id)
     else:
-        return process_media_heavy(object_name, task_type, **upscale_kwargs)
+        return process_media_heavy(object_name, task_type, task_id=self.request.id, **upscale_kwargs)
 
 
 @celery.task(bind=True, name="app.tasks.process_upscale_task")

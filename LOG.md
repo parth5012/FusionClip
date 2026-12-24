@@ -1347,3 +1347,41 @@ itself: `three faces cost 3 DiffBIR loads; batching is the whole point of restor
 - Authoritative render is synchronous PIL, not Celery + ffmpeg `eq/curves`:
   runs on CPU-only CI with no broker; async variant is future work and the
   ffmpeg mapping ships alongside so the two cannot drift.
+
+## 2026-12-24: E2E coverage swarm — situation manifest + 6 new specs (#swarm round 1)
+
+### Iteration Status: Done
+
+- **Coverage definition**: `frontend/e2e/coverage-manifest.json` inventories
+  171 situations (74 pre-existing + swarm additions). Each row maps to a test
+  title or carries a reviewed exclusion reason. `npm run test:e2e:coverage`
+  (check-coverage.mjs) merges `manifest-fragments/<domain>.json` and fails
+  unless every row is covered and every exclusion has a real reason.
+  Final: **171/171 (100%)** — 158 by test, 13 excluded.
+- **Full suite**: 158 Playwright tests green in filename order against a local
+  stack (Postgres+Redis containers, moto S3, backend :8100, Celery worker
+  consuming media.* + default queues, Next dev :3000).
+- **Product bugs found by the swarm and fixed on this branch**:
+  - `process_multimedia_task` dispatcher invoked bound tasks via `__call__`,
+    losing the request id: Task rows inserted with NULL task_id
+    (IntegrityError) and `update_state` raised ValueError. Dispatcher now
+    passes its id explicitly; update_state/self.retry guarded by request id;
+    fast/heavy bodies stamp the short task_type onto pre-created rows.
+  - Task-type filter was a silent no-op: frontend sent `task_type`, backend
+    only read `type`. Backend now accepts both (AliasChoices), frontend
+    sends `type`.
+  - Stale unit test expected `task_type=upscale` forwarding; router rejects
+    it since #158. Test updated to `video_upscale`.
+- **Baseline spec repairs**: ambiguous selectors (`main, [class*="flex-1"]`),
+  stale fake-key isolation (apiResetSecrets), WS_URL derived from
+  E2E_API_URL, race-prone waits replaced with polls/response waits.
+- **Pre-existing failures (not from this work)**: backend suite 774 passed /
+  2 failed (test_inference_lock env-selection, MusicGen scipy missing in this
+  venv) / 18 skipped — verified identical on unmodified HEAD.
+
+### Verification:
+- Playwright full run: **158 passed** (4.6m), serial, filename order.
+- Backend pytest: 774 passed, 2 pre-existing failures, 18 skipped.
+- `npx tsc --noEmit` clean; `node e2e/check-coverage.mjs` 171/171.
+- Live probes: dispatcher thumbnail task reaches SUCCESS; type filter works
+  via both `type` and `task_type` params.
