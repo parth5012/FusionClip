@@ -1,0 +1,105 @@
+[
+  {
+    "id": "EXPORT-1",
+    "area": "Export & Batch Download",
+    "situation": "an empty (or omitted) asset list is rejected with 400",
+    "spec": "13-export-batch.spec.ts",
+    "test": "POST /api/export/batch rejects an empty asset list with 400"
+  },
+  {
+    "id": "EXPORT-2",
+    "area": "Export & Batch Download",
+    "situation": "asset ids that do not exist are rejected with 400",
+    "spec": "13-export-batch.spec.ts",
+    "test": "POST /api/export/batch rejects unknown asset ids with 400"
+  },
+  {
+    "id": "EXPORT-3",
+    "area": "Export & Batch Download",
+    "situation": "more than 100 asset ids are rejected",
+    "spec": "13-export-batch.spec.ts",
+    "test": "POST /api/export/batch rejects more than 100 asset ids"
+  },
+  {
+    "id": "EXPORT-4",
+    "area": "Export & Batch Download",
+    "situation": "a valid batch is enqueued and GET /api/export/{task_id} reports it as PENDING with no download URL",
+    "spec": "13-export-batch.spec.ts",
+    "test": "POST /api/export/batch enqueues a task that GET /api/export/{task_id} reports"
+  },
+  {
+    "id": "EXPORT-5",
+    "area": "Export & Batch Download",
+    "situation": "GET /api/export/status/{task_id} is an exact alias of GET /api/export/{task_id}",
+    "spec": "13-export-batch.spec.ts",
+    "test": "GET /api/export/status/{task_id} returns the same record as GET /api/export/{task_id}"
+  },
+  {
+    "id": "EXPORT-6",
+    "area": "Export & Batch Download",
+    "situation": "both export status endpoints return 404 for an unknown task id",
+    "spec": "13-export-batch.spec.ts",
+    "test": "export status endpoints return 404 for an unknown task id"
+  },
+  {
+    "id": "EXPORT-7",
+    "area": "Export & Batch Download",
+    "situation": "the download endpoint returns 404 for an unknown task id",
+    "spec": "13-export-batch.spec.ts",
+    "test": "GET /api/export/download/{task_id} returns 404 for an unknown task id"
+  },
+  {
+    "id": "EXPORT-8",
+    "area": "Export & Batch Download",
+    "situation": "the download endpoint refuses a task that has not completed with 400",
+    "spec": "13-export-batch.spec.ts",
+    "test": "GET /api/export/download/{task_id} rejects an export that has not completed"
+  },
+  {
+    "id": "EXPORT-9",
+    "area": "Export & Batch Download",
+    "situation": "download-batch accepts valid storage paths and dispatches a Celery zip task that is absent from the asset export table",
+    "spec": "13-export-batch.spec.ts",
+    "test": "POST /api/storage/download-batch accepts valid paths and dispatches a zip task"
+  },
+  {
+    "id": "EXPORT-10",
+    "area": "Export & Batch Download",
+    "situation": "download-batch rejects an empty path list with 422",
+    "spec": "13-export-batch.spec.ts",
+    "test": "POST /api/storage/download-batch rejects an empty path list"
+  },
+  {
+    "id": "EXPORT-11",
+    "area": "Export & Batch Download",
+    "situation": "download-batch accepts a missing path and defers validation to the async worker",
+    "spec": "13-export-batch.spec.ts",
+    "test": "POST /api/storage/download-batch accepts a missing path for async processing"
+  },
+  {
+    "id": "EXPORT-12",
+    "area": "Export & Batch Download",
+    "situation": "FileManager bulk selection enables the Export ZIP action and dispatches a batch export task shown in the task panel",
+    "spec": "13-export-batch.spec.ts",
+    "test": "FileManager bulk selection enables Export ZIP and dispatches an export"
+  },
+  {
+    "id": "EXPORT-13",
+    "area": "Export & Batch Download",
+    "situation": "the download endpoint returns a presigned URL after an export completes",
+    "spec": "13-export-batch.spec.ts",
+    "test": "export completes and the download endpoint returns its presigned URL"
+  },
+  {
+    "id": "EXPORT-14",
+    "area": "Export & Batch Download",
+    "situation": "BeforeAfterModal zoom lens renders the magnified before/after split under the pointer",
+    "excluded": "Magnified before/after split is a canvas pixel effect already exercised by the compare flow in 10-skin-enhancer; asserting pixels is brittle."
+  },
+  {
+    "id": "EXPORT-15",
+    "area": "Export & Batch Download",
+    "situation": "media_derivative rolls back uploaded objects when the catalog commit fails",
+    "excluded": "Rollback on catalog-commit failure needs fault injection at the DB boundary; covered by backend unit tests for media_derivative."
+  }
+]
