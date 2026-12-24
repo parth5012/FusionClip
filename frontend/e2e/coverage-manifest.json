@@ -1,0 +1,529 @@
+{
+  "version": 1,
+  "rows": [
+    {
+      "id": "EXIST-01-001",
+      "area": "Smoke & Navigation",
+      "situation": "backend health check returns green status",
+      "spec": "01-smoke-navigation.spec.ts",
+      "test": "backend health check returns green status"
+    },
+    {
+      "id": "EXIST-01-002",
+      "area": "Smoke & Navigation",
+      "situation": "frontend loads and displays FusionClip branding",
+      "spec": "01-smoke-navigation.spec.ts",
+      "test": "frontend loads and displays FusionClip branding"
+    },
+    {
+      "id": "EXIST-01-003",
+      "area": "Smoke & Navigation",
+      "situation": "sidebar navigation cycles through all tabs",
+      "spec": "01-smoke-navigation.spec.ts",
+      "test": "sidebar navigation cycles through all tabs"
+    },
+    {
+      "id": "EXIST-01-004",
+      "area": "Smoke & Navigation",
+      "situation": "sidebar toggle hides and reveals navigation",
+      "spec": "01-smoke-navigation.spec.ts",
+      "test": "sidebar toggle hides and reveals navigation"
+    },
+    {
+      "id": "EXIST-01-005",
+      "area": "Smoke & Navigation",
+      "situation": "header shows infrastructure status badges",
+      "spec": "01-smoke-navigation.spec.ts",
+      "test": "header shows infrastructure status badges"
+    },
+    {
+      "id": "EXIST-02-006",
+      "area": "Asset Upload & Storage",
+      "situation": "upload image file via UI produces S3 object and DB asset record",
+      "spec": "02-asset-upload-storage.spec.ts",
+      "test": "upload image file via UI produces S3 object and DB asset record"
+    },
+    {
+      "id": "EXIST-02-007",
+      "area": "Asset Upload & Storage",
+      "situation": "upload file via REST API roundtrips correctly",
+      "spec": "02-asset-upload-storage.spec.ts",
+      "test": "upload file via REST API roundtrips correctly"
+    },
+    {
+      "id": "EXIST-02-008",
+      "area": "Asset Upload & Storage",
+      "situation": "create folder via UI and verify directory appears",
+      "spec": "02-asset-upload-storage.spec.ts",
+      "test": "create folder via UI and verify directory appears"
+    },
+    {
+      "id": "EXIST-02-009",
+      "area": "Asset Upload & Storage",
+      "situation": "upload file into subfolder and verify nested path",
+      "spec": "02-asset-upload-storage.spec.ts",
+      "test": "upload file into subfolder and verify nested path"
+    },
+    {
+      "id": "EXIST-02-010",
+      "area": "Asset Upload & Storage",
+      "situation": "delete file via UI removes it from listing",
+      "spec": "02-asset-upload-storage.spec.ts",
+      "test": "delete file via UI removes it from listing"
+    },
+    {
+      "id": "EXIST-02-011",
+      "area": "Asset Upload & Storage",
+      "situation": "delete file via API removes from S3 storage",
+      "spec": "02-asset-upload-storage.spec.ts",
+      "test": "delete file via API removes from S3 storage"
+    },
+    {
+      "id": "EXIST-02-012",
+      "area": "Asset Upload & Storage",
+      "situation": "breadcrumb navigation works for directory traversal",
+      "spec": "02-asset-upload-storage.spec.ts",
+      "test": "breadcrumb navigation works for directory traversal"
+    },
+    {
+      "id": "EXIST-03-013",
+      "area": "Task Processing & WebSockets",
+      "situation": "dispatch transcode task via API and poll to completion",
+      "spec": "03-task-processing-websockets.spec.ts",
+      "test": "dispatch transcode task via API and poll to completion"
+    },
+    {
+      "id": "EXIST-03-014",
+      "area": "Task Processing & WebSockets",
+      "situation": "dispatch thumbnail (fast queue) task completes successfully",
+      "spec": "03-task-processing-websockets.spec.ts",
+      "test": "dispatch thumbnail (fast queue) task completes successfully"
+    },
+    {
+      "id": "EXIST-03-015",
+      "area": "Task Processing & WebSockets",
+      "situation": "task status endpoint returns correct structure",
+      "spec": "03-task-processing-websockets.spec.ts",
+      "test": "task status endpoint returns correct structure"
+    },
+    {
+      "id": "EXIST-03-016",
+      "area": "Task Processing & WebSockets",
+      "situation": "WebSocket endpoint accepts connection and relays task updates",
+      "spec": "03-task-processing-websockets.spec.ts",
+      "test": "WebSocket endpoint accepts connection and relays task updates"
+    },
+    {
+      "id": "EXIST-03-017",
+      "area": "Task Processing & WebSockets",
+      "situation": "trigger task from UI FileManager and observe progress",
+      "spec": "03-task-processing-websockets.spec.ts",
+      "test": "trigger task from UI FileManager and observe progress"
+    },
+    {
+      "id": "EXIST-03-018",
+      "area": "Task Processing & WebSockets",
+      "situation": "WebSocket receives task_updates from Redis pub/sub during processing",
+      "spec": "03-task-processing-websockets.spec.ts",
+      "test": "WebSocket receives task_updates from Redis pub/sub during processing"
+    },
+    {
+      "id": "EXIST-03-019",
+      "area": "Task Processing & WebSockets",
+      "situation": "invalid task_id returns appropriate status",
+      "spec": "03-task-processing-websockets.spec.ts",
+      "test": "invalid task_id returns appropriate status"
+    },
+    {
+      "id": "EXIST-04-020",
+      "area": "Settings Configuration",
+      "situation": "settings panel renders all configuration sections",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "settings panel renders all configuration sections"
+    },
+    {
+      "id": "EXIST-04-021",
+      "area": "Settings Configuration",
+      "situation": "enter and save API keys via UI reports configured status",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "enter and save API keys via UI reports configured status"
+    },
+    {
+      "id": "EXIST-04-022",
+      "area": "Settings Configuration",
+      "situation": "API keys persist across page reloads via server-side store",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "API keys persist across page reloads via server-side store"
+    },
+    {
+      "id": "EXIST-04-023",
+      "area": "Settings Configuration",
+      "situation": "API key visibility toggles work (show/hide password)",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "API key visibility toggles work (show/hide password)"
+    },
+    {
+      "id": "EXIST-04-024",
+      "area": "Settings Configuration",
+      "situation": "configure Colab tunnel URL and toggle connection status",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "configure Colab tunnel URL and toggle connection status"
+    },
+    {
+      "id": "EXIST-04-025",
+      "area": "Settings Configuration",
+      "situation": "backend settings API roundtrip (save and retrieve)",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "backend settings API roundtrip (save and retrieve)"
+    },
+    {
+      "id": "EXIST-04-026",
+      "area": "Settings Configuration",
+      "situation": "Colab tunnel API endpoint configures and returns status",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "Colab tunnel API endpoint configures and returns status"
+    },
+    {
+      "id": "EXIST-04-027",
+      "area": "Settings Configuration",
+      "situation": "tunnel endpoint save writes through to backend and survives reload (#79)",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "tunnel endpoint save writes through to backend and survives reload (#79)"
+    },
+    {
+      "id": "EXIST-04-028",
+      "area": "Settings Configuration",
+      "situation": "tunnel Connect toggle persists intent to backend (#79)",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "tunnel Connect toggle persists intent to backend (#79)"
+    },
+    {
+      "id": "EXIST-04-029",
+      "area": "Settings Configuration",
+      "situation": "header badge stays honestly offline when metrics are stale (#79)",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "header badge stays honestly offline when metrics are stale (#79)"
+    },
+    {
+      "id": "EXIST-04-030",
+      "area": "Settings Configuration",
+      "situation": "header reflects missing API keys warning",
+      "spec": "04-settings-configuration.spec.ts",
+      "test": "header reflects missing API keys warning"
+    },
+    {
+      "id": "EXIST-05-031",
+      "area": "Generation & Catalog",
+      "situation": "text generation endpoint returns Gemini-style output",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "text generation endpoint returns Gemini-style output"
+    },
+    {
+      "id": "EXIST-05-032",
+      "area": "Generation & Catalog",
+      "situation": "audio generation endpoint creates file in MinIO and DB record",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "audio generation endpoint creates file in MinIO and DB record"
+    },
+    {
+      "id": "EXIST-05-033",
+      "area": "Generation & Catalog",
+      "situation": "image generation endpoint with params creates file in MinIO and DB",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "image generation endpoint with params creates file in MinIO and DB"
+    },
+    {
+      "id": "EXIST-05-034",
+      "area": "Generation & Catalog",
+      "situation": "media catalog endpoint lists all assets with correct structure",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "media catalog endpoint lists all assets with correct structure"
+    },
+    {
+      "id": "EXIST-05-035",
+      "area": "Generation & Catalog",
+      "situation": "media search endpoint performs text-based search fallback",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "media search endpoint performs text-based search fallback"
+    },
+    {
+      "id": "EXIST-05-036",
+      "area": "Generation & Catalog",
+      "situation": "media search with unknown query returns empty or vector-matched set",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "media search with unknown query returns empty or vector-matched set"
+    },
+    {
+      "id": "EXIST-05-037",
+      "area": "Generation & Catalog",
+      "situation": "generation panel UI shows feature cards and API key requirement warnings",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "generation panel UI shows feature cards and API key requirement warnings"
+    },
+    {
+      "id": "EXIST-05-038",
+      "area": "Generation & Catalog",
+      "situation": "generation panel UI triggers text generation and renders completion with text output",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "generation panel UI triggers text generation and renders completion with text output"
+    },
+    {
+      "id": "EXIST-05-038b",
+      "area": "Generation & Catalog",
+      "situation": "generation panel View in S3 Library footer after a successful non-text generation",
+      "excluded": "Footer only renders for a completed non-text generation with an asset URL; needs a provider key or GPU, and the degraded path renders no URL"
+    },
+    {
+      "id": "EXIST-05-039",
+      "area": "Generation & Catalog",
+      "situation": "catalog panel UI loads and shows search interface",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "catalog panel UI loads and shows search interface"
+    },
+    {
+      "id": "EXIST-05-040",
+      "area": "Generation & Catalog",
+      "situation": "catalog search from UI triggers API call and shows results",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "catalog search from UI triggers API call and shows results"
+    },
+    {
+      "id": "EXIST-05-041",
+      "area": "Generation & Catalog",
+      "situation": "catalog filter buttons switch between media types",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "catalog filter buttons switch between media types"
+    },
+    {
+      "id": "EXIST-05-042",
+      "area": "Generation & Catalog",
+      "situation": "catalog panel UI shows grid/list view switcher and tag filter section",
+      "spec": "05-generation-catalog.spec.ts",
+      "test": "catalog panel UI shows grid/list view switcher and tag filter section"
+    },
+    {
+      "id": "EXIST-06-043",
+      "area": "Media Players",
+      "situation": "players panel renders audio and video player sections",
+      "spec": "06-media-players.spec.ts",
+      "test": "players panel renders audio and video player sections"
+    },
+    {
+      "id": "EXIST-06-044",
+      "area": "Media Players",
+      "situation": "audio player has playback controls (play, pause, volume)",
+      "spec": "06-media-players.spec.ts",
+      "test": "audio player has playback controls (play, pause, volume)"
+    },
+    {
+      "id": "EXIST-06-045",
+      "area": "Media Players",
+      "situation": "audio playback rate selector has multiple speed options",
+      "spec": "06-media-players.spec.ts",
+      "test": "audio playback rate selector has multiple speed options"
+    },
+    {
+      "id": "EXIST-06-046",
+      "area": "Media Players",
+      "situation": "video player displays with controls",
+      "spec": "06-media-players.spec.ts",
+      "test": "video player displays with controls"
+    },
+    {
+      "id": "EXIST-06-047",
+      "area": "Media Players",
+      "situation": "video frame navigation buttons exist (frame forward/backward)",
+      "spec": "06-media-players.spec.ts",
+      "test": "video frame navigation buttons exist (frame forward/backward)"
+    },
+    {
+      "id": "EXIST-06-048",
+      "area": "Media Players",
+      "situation": "audio zoom controls adjust waveform display",
+      "spec": "06-media-players.spec.ts",
+      "test": "audio zoom controls adjust waveform display"
+    },
+    {
+      "id": "EXIST-06-049",
+      "area": "Media Players",
+      "situation": "mute toggle works on audio player",
+      "spec": "06-media-players.spec.ts",
+      "test": "mute toggle works on audio player"
+    },
+    {
+      "id": "EXIST-07-050",
+      "area": "Full Integration Happy Path",
+      "situation": "complete user journey: configure → upload → process → generate → search → cleanup",
+      "spec": "07-integration-happy-path.spec.ts",
+      "test": "complete user journey: configure → upload → process → generate → search → cleanup"
+    },
+    {
+      "id": "EXIST-07-051",
+      "area": "Full Integration Happy Path",
+      "situation": "backend settings roundtrip persists across API calls",
+      "spec": "07-integration-happy-path.spec.ts",
+      "test": "backend settings roundtrip persists across API calls"
+    },
+    {
+      "id": "EXIST-07-052",
+      "area": "Full Integration Happy Path",
+      "situation": "Colab tunnel configuration roundtrip via API",
+      "spec": "07-integration-happy-path.spec.ts",
+      "test": "Colab tunnel configuration roundtrip via API"
+    },
+    {
+      "id": "EXIST-08-053",
+      "area": "Edge Cases & Error Handling",
+      "situation": "uploading empty file body is handled gracefully",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "uploading empty file body is handled gracefully"
+    },
+    {
+      "id": "EXIST-08-054",
+      "area": "Edge Cases & Error Handling",
+      "situation": "creating folder with empty path returns 400 error",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "creating folder with empty path returns 400 error"
+    },
+    {
+      "id": "EXIST-08-055",
+      "area": "Edge Cases & Error Handling",
+      "situation": "deleting non-existent file returns appropriate error",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "deleting non-existent file returns appropriate error"
+    },
+    {
+      "id": "EXIST-08-056",
+      "area": "Edge Cases & Error Handling",
+      "situation": "task processing with non-existent S3 object returns task with error state",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "task processing with non-existent S3 object returns task with error state"
+    },
+    {
+      "id": "EXIST-08-057",
+      "area": "Edge Cases & Error Handling",
+      "situation": "generation endpoints handle very long prompts gracefully",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "generation endpoints handle very long prompts gracefully"
+    },
+    {
+      "id": "EXIST-08-058",
+      "area": "Edge Cases & Error Handling",
+      "situation": "image generation with edge parameter values works",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "image generation with edge parameter values works"
+    },
+    {
+      "id": "EXIST-08-059",
+      "area": "Edge Cases & Error Handling",
+      "situation": "settings API handles special characters in values",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "settings API handles special characters in values"
+    },
+    {
+      "id": "EXIST-08-060",
+      "area": "Edge Cases & Error Handling",
+      "situation": "listing files in non-existent directory returns empty result",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "listing files in non-existent directory returns empty result"
+    },
+    {
+      "id": "EXIST-08-061",
+      "area": "Edge Cases & Error Handling",
+      "situation": "media search with empty query returns all assets",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "media search with empty query returns all assets"
+    },
+    {
+      "id": "EXIST-08-062",
+      "area": "Edge Cases & Error Handling",
+      "situation": "WebSocket handles rapid connect/disconnect gracefully",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "WebSocket handles rapid connect/disconnect gracefully"
+    },
+    {
+      "id": "EXIST-08-063",
+      "area": "Edge Cases & Error Handling",
+      "situation": "multiple concurrent file uploads do not conflict",
+      "spec": "08-edge-cases.spec.ts",
+      "test": "multiple concurrent file uploads do not conflict"
+    },
+    {
+      "id": "EXIST-09-064",
+      "area": "Magnific Upscaler Ship Flow",
+      "situation": "engine exposes preset and category registries",
+      "spec": "09-upscaler.spec.ts",
+      "test": "engine exposes preset and category registries"
+    },
+    {
+      "id": "EXIST-09-065",
+      "area": "Magnific Upscaler Ship Flow",
+      "situation": "upload → FileManager upscale → result lands in library",
+      "spec": "09-upscaler.spec.ts",
+      "test": "upload → FileManager upscale → result lands in library"
+    },
+    {
+      "id": "EXIST-09-066",
+      "area": "Magnific Upscaler Ship Flow",
+      "situation": "Magnific panel wires presets, source picker, bulk queue and compare",
+      "spec": "09-upscaler.spec.ts",
+      "test": "Magnific panel wires presets, source picker, bulk queue and compare"
+    },
+    {
+      "id": "EXIST-10-067",
+      "area": "Skin Enhancer panel",
+      "situation": "per-asset action opens the panel loaded with that asset; video rows are refused",
+      "spec": "10-skin-enhancer.spec.ts",
+      "test": "per-asset action opens the panel loaded with that asset; video rows are refused"
+    },
+    {
+      "id": "EXIST-10-068",
+      "area": "Skin Enhancer panel",
+      "situation": "select two sources, run once, and report per-item progress",
+      "spec": "10-skin-enhancer.spec.ts",
+      "test": "select two sources, run once, and report per-item progress"
+    },
+    {
+      "id": "EXIST-10-069",
+      "area": "Skin Enhancer panel",
+      "situation": "a completed run reports face progress and opens the before/after compare",
+      "spec": "10-skin-enhancer.spec.ts",
+      "test": "a completed run reports face progress and opens the before/after compare"
+    },
+    {
+      "id": "EXIST-10-070",
+      "area": "Skin Enhancer panel",
+      "situation": "a completed response with no output image is reported as a failure",
+      "spec": "10-skin-enhancer.spec.ts",
+      "test": "a completed response with no output image is reported as a failure"
+    },
+    {
+      "id": "EXIST-10-071",
+      "area": "Skin Enhancer panel",
+      "situation": "a run whose source has no url still shows the enhanced image",
+      "spec": "10-skin-enhancer.spec.ts",
+      "test": "a run whose source has no url still shows the enhanced image"
+    },
+    {
+      "id": "EXIST-10-072",
+      "area": "Skin Enhancer panel",
+      "situation": "closing the overlay mid-run stops the remaining requests",
+      "spec": "10-skin-enhancer.spec.ts",
+      "test": "closing the overlay mid-run stops the remaining requests"
+    },
+    {
+      "id": "EXIST-11-073",
+      "area": "Image Editor core",
+      "situation": "presets surface, validation 400s, and save → list round-trip",
+      "spec": "11-image-editor.spec.ts",
+      "test": "presets surface, validation 400s, and save → list round-trip"
+    },
+    {
+      "id": "EXIST-11-074",
+      "area": "Image Editor core",
+      "situation": "edit → Apply → reload replays the recipe; Export renders a derivative",
+      "spec": "11-image-editor.spec.ts",
+      "test": "edit → Apply → reload replays the recipe; Export renders a derivative"
+    }
+  ]
+}

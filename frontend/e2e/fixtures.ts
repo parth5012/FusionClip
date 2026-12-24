@@ -6,7 +6,8 @@ import { test as base, expect, Page } from '@playwright/test';
 
 export const API_BASE = process.env.E2E_API_URL || 'http://localhost:8000';
 export const FRONTEND_BASE = process.env.E2E_BASE_URL || 'http://localhost:3000';
-export const WS_URL = `ws://localhost:8000/api/ws/tasks`;
+/** Derived from API_BASE so a non-default backend port only needs E2E_API_URL. */
+export const WS_URL = `${API_BASE.replace(/^http/, 'ws')}/api/ws/tasks`;
 
 /* A minimal valid PNG (1×1 red pixel) used as an upload fixture.
  * Bytes are a PIL-encoded image — earlier hand-rolled bytes had a corrupt
