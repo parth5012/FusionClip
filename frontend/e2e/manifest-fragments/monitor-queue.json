@@ -1,0 +1,119 @@
+[
+  {
+    "id": "MONQ-1",
+    "area": "Monitor & Queue",
+    "situation": "monitor panel offline state: disconnected badge, zeroed gauges, waiting sparklines and no error banner",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "monitor shows the disconnected empty state"
+  },
+  {
+    "id": "MONQ-2",
+    "area": "Monitor & Queue",
+    "situation": "connected colab metrics render VRAM/RAM/CPU gauges, the active task, and 2s-poll history samples that Clear resets",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "monitor renders live colab metrics"
+  },
+  {
+    "id": "MONQ-3",
+    "area": "Monitor & Queue",
+    "situation": "stale metrics honesty: once the backend declares metrics disconnected, monitor gauges reset and the header Colab badge stops claiming the tunnel is up",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "monitor drops to disconnected when the backend declares metrics stale"
+  },
+  {
+    "id": "MONQ-4",
+    "area": "Monitor & Queue",
+    "situation": "metrics endpoint failure shows the error banner and the disconnected badge",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "monitor surfaces an error banner"
+  },
+  {
+    "id": "MONQ-5",
+    "area": "Monitor & Queue",
+    "situation": "empty queue: empty-state copy, four zero count cards, single-page pagination with disabled navigation",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue shows the empty state"
+  },
+  {
+    "id": "MONQ-6",
+    "area": "Monitor & Queue",
+    "situation": "seeded task table: truncated ids, status buckets, progress, retry counters, row error text, count cards, and retry offered only on failed rows",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue table renders seeded tasks"
+  },
+  {
+    "id": "MONQ-7",
+    "area": "Monitor & Queue",
+    "situation": "status filter sends the uppercased bucket to the API and the table narrows to it",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue status filter sends the uppercase bucket"
+  },
+  {
+    "id": "MONQ-8",
+    "area": "Monitor & Queue",
+    "situation": "search narrows tasks by error text through the search query param",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue search narrows tasks by error text"
+  },
+  {
+    "id": "MONQ-9",
+    "area": "Monitor & Queue",
+    "situation": "pagination: next page, boundary-disabled navigation, and a rows-per-page change resetting to page one",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue pagination walks pages"
+  },
+  {
+    "id": "MONQ-10",
+    "area": "Monitor & Queue",
+    "situation": "retry action on a failed task posts /retry, disables in flight, and reloads the row into processing",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue retry on a failed task"
+  },
+  {
+    "id": "MONQ-11",
+    "area": "Monitor & Queue",
+    "situation": "expanded row fetches lifecycle logs, renders event badges and expands the Python traceback",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue expanded row loads lifecycle events"
+  },
+  {
+    "id": "MONQ-12",
+    "area": "Monitor & Queue",
+    "situation": "logs fetch failure renders the error banner and its Retry recovers the event list",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue logs error banner offers a retry that recovers"
+  },
+  {
+    "id": "MONQ-13",
+    "area": "Monitor & Queue",
+    "situation": "websocket status indicator shows Live while open and Reconnecting after the socket closes",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue websocket indicator shows Live"
+  },
+  {
+    "id": "MONQ-14",
+    "area": "Monitor & Queue",
+    "situation": "task list backend failure degrades to the empty state without crashing (no error banner is rendered today)",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue list failure degrades"
+  },
+  {
+    "id": "MONQ-15",
+    "area": "Monitor & Queue",
+    "situation": "task type filter narrows the queue",
+    "spec": "12-monitor-queue.spec.ts",
+    "test": "queue type filter sends the type param and narrows the table by task name"
+  },
+  {
+    "id": "MONQ-16",
+    "area": "Monitor & Queue",
+    "situation": "websocket reconnect backoff timing (1s doubling up to a 15s cap)",
+    "excluded": "The delay sequence is internal timing; asserting it means a slow flaky test. The user-visible indicator state is covered by MONQ-13."
+  },
+  {
+    "id": "MONQ-17",
+    "area": "Monitor & Queue",
+    "situation": "copy traceback to clipboard",
+    "excluded": "Clipboard access depends on browser permissions and an execCommand fallback; expanded traceback rendering is covered by MONQ-11, and copying is a browser capability rather than FusionClip behaviour."
+  }
+]
