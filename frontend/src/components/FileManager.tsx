@@ -207,6 +207,7 @@ export default function FileManager() {
 
   // Navigate folder level
   const handleFolderClick = (dirPath: string) => {
+    setSelectedPaths(new Set());
     loadDirectory(dirPath);
   };
 
@@ -214,6 +215,7 @@ export default function FileManager() {
     const segments = currentDir.replace(/\/$/, '').split('/');
     segments.pop();
     const parentPath = segments.length > 0 ? segments.join('/') + '/' : '';
+    setSelectedPaths(new Set());
     loadDirectory(parentPath);
   };
 
@@ -729,7 +731,7 @@ export default function FileManager() {
             />
             <button
               type="submit"
-              disabled={creatingFolder || !newFolderName}
+              disabled={creatingFolder || !newFolderName.trim()}
               className="bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 px-3 py-1.5 rounded text-sm transition flex items-center gap-1.5 border border-slate-700"
             >
               {creatingFolder ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}

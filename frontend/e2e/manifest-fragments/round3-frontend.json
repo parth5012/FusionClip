@@ -1,0 +1,102 @@
+{
+  "rows": [
+    {
+      "id": "R3FE-1",
+      "area": "Queue",
+      "situation": "QueueDashboard renders role=alert error banner on /api/tasks/list 500 (fix dead error state) and dismisses",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "renders role=alert error banner on /api/tasks/list 500 and dismisses cleanly"
+    },
+    {
+      "id": "R3FE-2",
+      "area": "Queue",
+      "situation": "QueueDashboard displays error banner when task retry POST fails with 500",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "shows error banner when retrying a failed task returns 500"
+    },
+    {
+      "id": "R3FE-3",
+      "area": "Queue",
+      "situation": "QueueDashboard search input resets page to 1 (fix searching from page 2 returning empty)",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "searching from page 2 resets outgoing request page=1"
+    },
+    {
+      "id": "R3FE-4",
+      "area": "Queue",
+      "situation": "TaskLogsViewer displays empty-logs message, truncates 10k+ traceback, and shows Copy Trace Copied! feedback",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "TaskLogsViewer handles empty logs and truncates long tracebacks with Copy Trace feedback"
+    },
+    {
+      "id": "R3FE-5",
+      "area": "FileManager",
+      "situation": "Create Folder button stays disabled on whitespace-only input (fix) and selection clears on folder navigation (fix)",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "Create Folder stays disabled for whitespace-only input and selection clears on folder navigation"
+    },
+    {
+      "id": "R3FE-6",
+      "area": "FileManager",
+      "situation": "Communication error card recovers on Retry connection and unsupported file extension triggers alert",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "Communication error card recovers on Retry connection and unsupported extension alerts"
+    },
+    {
+      "id": "R3FE-7",
+      "area": "Catalog",
+      "situation": "Sort dropdown, search results banner/Close Results, and inline tag comma/64-char validation",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "sort dropdown reorders cards, search banner resets, and inline tag validation catches comma/length"
+    },
+    {
+      "id": "R3FE-8",
+      "area": "Catalog",
+      "situation": "CatalogPanel batch export selection, progress polling, and completion banner",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "CatalogPanel batch export runs progress bar, completion banner, and 5-poll-failure error"
+    },
+    {
+      "id": "R3FE-9",
+      "area": "Generation",
+      "situation": "Video polling disables Trigger Generation (fix) and Connect Tunnel highlights Configuration sidebar tab (fix)",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "GenerationPanel Connect Tunnel highlights Configuration tab and video polling disables Trigger Generation"
+    },
+    {
+      "id": "R3FE-10",
+      "area": "Settings & Header",
+      "situation": "SettingsPanel Connect sends unsaved typed URL (fix) and Header Colab Tunnels badge navigates to settings (fix)",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "SettingsPanel Connect sends unsaved typed URL and Header Colab badge navigates to settings"
+    },
+    {
+      "id": "R3FE-11",
+      "area": "Settings & api.ts",
+      "situation": "Empty key validation and readErrorDetail non-JSON 502 blank statusText fallback (fix)",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "SettingsPanel validates empty keys and exposes error banner on non-JSON 502 with empty statusText"
+    },
+    {
+      "id": "R3FE-12",
+      "area": "Players",
+      "situation": "PlayersPanel keeps exact 29.97 NTSC FPS instead of parseInt truncating to 29 (fix)",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "PlayersPanel holds exact 29.97 NTSC FPS without truncating to 29"
+    },
+    {
+      "id": "R3FE-13",
+      "area": "Upscale & Skin Enhancer",
+      "situation": "Upscale VariantA empty-source error and SkinEnhancer HTTP 400 Refused card with code slug",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "Upscale VariantA shows empty-source error and SkinEnhancer surfaces HTTP 400 Refused card"
+    },
+    {
+      "id": "R3FE-14",
+      "area": "Editor",
+      "situation": "Editor /editor/[id] resets busy and shows error on POST /api/editor/render 500",
+      "spec": "22-frontend-round3.spec.ts",
+      "test": "Editor page recovers from POST /api/editor/render 500 and re-enables controls"
+    }
+  ]
+}

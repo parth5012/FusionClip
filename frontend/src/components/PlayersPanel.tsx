@@ -1038,7 +1038,7 @@ export default function PlayersPanel() {
               <div className="flex items-center gap-2">
                 <select 
                   value={videoFps}
-                  onChange={(e) => setVideoFps(parseInt(e.target.value))}
+                  onChange={(e) => setVideoFps(parseFloat(e.target.value))}
                   className="bg-slate-950 border border-slate-800 rounded px-2 py-0.5 text-slate-300 font-mono text-[11px] focus:outline-none focus:border-indigo-500"
                 >
                   <option value="24">24 FPS (Film)</option>

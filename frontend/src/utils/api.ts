@@ -719,7 +719,7 @@ export interface UpscaleCategoryDefinition {
 export async function readErrorDetail(res: Response, fallback: string): Promise<string> {
   const err = await res.json().catch(() => ({ detail: res.statusText }));
   const detail = err?.detail;
-  if (typeof detail === 'string') return detail;
+  if (typeof detail === 'string' && detail.trim()) return detail;
   if (detail) return JSON.stringify(detail);
   return fallback;
 }

@@ -399,7 +399,7 @@ export default function GenerationPanel() {
               <span>Colab GPU disconnected. Using local fallback.</span>
               <button
                 type="button"
-                onClick={() => setActiveTab('tunnels')}
+                onClick={() => setActiveTab('settings')}
                 className="text-sky-400 hover:text-sky-300 font-semibold underline flex items-center gap-1"
               >
                 Connect Tunnel
@@ -581,6 +581,7 @@ export default function GenerationPanel() {
             onClick={handleGenerate}
             disabled={
               isGenerating ||
+              isInFlight ||
               (activeModality === 'video' ? !videoSource.trim() : !prompt.trim())
             }
             className="w-full py-3 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-slate-950 font-bold rounded-lg text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-500/20 disabled:opacity-50 transition"

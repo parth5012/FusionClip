@@ -7,7 +7,7 @@ import { TUNNEL_POLL_INTERVAL_MS } from '../utils/tunnel';
 import { Database, HardDrive, Zap, Cpu, Menu, ShieldAlert } from 'lucide-react';
 
 export default function Header() {
-  const { toggleSidebar, sidebarOpen, colabTunnel, setColabTunnel, keyStatus, setKeyStatus } = useStore();
+  const { toggleSidebar, sidebarOpen, colabTunnel, setColabTunnel, keyStatus, setKeyStatus, setActiveTab } = useStore();
 
   // The header is mounted on every tab, so it is the natural place to sync the
   // server-reported key configuration state into the store on load.
@@ -102,7 +102,9 @@ export default function Header() {
         </div>
 
         {/* Google Colab Tunnel status badge */}
-        <div
+        <button
+          type="button"
+          onClick={() => setActiveTab('settings')}
           className={`flex items-center gap-1.5 px-3 py-1 border rounded-md text-[11px] font-medium transition cursor-pointer ${
             colabTunnel.status === 'running'
               ? 'bg-emerald-950/30 border-emerald-800/60 text-emerald-450 hover:bg-emerald-950/50'
@@ -125,7 +127,7 @@ export default function Header() {
               colabTunnel.status === 'running' ? 'bg-emerald-500 animate-ping' : 'bg-rose-500'
             }`}
           />
-        </div>
+        </button>
       </div>
     </header>
   );
