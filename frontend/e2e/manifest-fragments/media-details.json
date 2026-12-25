@@ -1,0 +1,109 @@
+{
+  "rows": [
+    {
+      "id": "MEDIA-1",
+      "area": "Media Details",
+      "situation": "create, list, and delete a tag",
+      "spec": "14-media-details.spec.ts",
+      "test": "tag lifecycle: create, list, and delete a tag"
+    },
+    {
+      "id": "MEDIA-2",
+      "area": "Media Details",
+      "situation": "creating a duplicate tag name returns the existing tag id (case-insensitive)",
+      "spec": "14-media-details.spec.ts",
+      "test": "duplicate tag names resolve to the same tag id (case-insensitive)"
+    },
+    {
+      "id": "MEDIA-3",
+      "area": "Media Details",
+      "situation": "empty, whitespace-only, and comma tag names are rejected; deleting an unknown tag returns 404",
+      "spec": "14-media-details.spec.ts",
+      "test": "invalid tag names are rejected and deleting an unknown tag returns 404"
+    },
+    {
+      "id": "MEDIA-4",
+      "area": "Media Details",
+      "situation": "assign a tag to an asset, list it, re-add idempotently, and unassign it",
+      "spec": "14-media-details.spec.ts",
+      "test": "assign, list, and unassign a tag on an asset"
+    },
+    {
+      "id": "MEDIA-5",
+      "area": "Media Details",
+      "situation": "PUT replaces the whole tag set on an asset, de-duplicates case-insensitively, and clears with an empty list",
+      "spec": "14-media-details.spec.ts",
+      "test": "PUT replaces all tags on an asset"
+    },
+    {
+      "id": "MEDIA-6",
+      "area": "Media Details",
+      "situation": "asset tag endpoints (GET/POST/DELETE/PUT) return 404 for an unknown asset id",
+      "spec": "14-media-details.spec.ts",
+      "test": "tag endpoints return 404 for an unknown asset id"
+    },
+    {
+      "id": "MEDIA-7",
+      "area": "Media Details",
+      "situation": "subtitle track list for a freshly uploaded asset is an empty array",
+      "spec": "14-media-details.spec.ts",
+      "test": "subtitle list is empty for a freshly uploaded asset"
+    },
+    {
+      "id": "MEDIA-8",
+      "area": "Media Details",
+      "situation": "upload a WebVTT sidecar track, read its content, default its label from the filename, and delete it",
+      "spec": "14-media-details.spec.ts",
+      "test": "WebVTT sidecar upload roundtrips content and can be deleted"
+    },
+    {
+      "id": "MEDIA-9",
+      "area": "Media Details",
+      "situation": "uploaded SRT sidecar is converted to servable WebVTT",
+      "spec": "14-media-details.spec.ts",
+      "test": "SRT sidecar upload is converted to WebVTT"
+    },
+    {
+      "id": "MEDIA-10",
+      "area": "Media Details",
+      "situation": "unsupported extension, corrupt VTT/SRT, and empty subtitle uploads are rejected with 400 and not persisted",
+      "spec": "14-media-details.spec.ts",
+      "test": "invalid subtitle uploads are rejected with 400"
+    },
+    {
+      "id": "MEDIA-11",
+      "area": "Media Details",
+      "situation": "subtitle list/upload/extract/content/delete return 404 for unknown asset or track ids",
+      "spec": "14-media-details.spec.ts",
+      "test": "subtitle endpoints return 404 for unknown asset and track"
+    },
+    {
+      "id": "MEDIA-12",
+      "area": "Media Details",
+      "situation": "extracting embedded subtitles from an uploaded audio asset reports the documented no-tracks contract",
+      "spec": "14-media-details.spec.ts",
+      "test": "extracting embedded subtitles from an audio asset reports no tracks"
+    },
+    {
+      "id": "MEDIA-13",
+      "area": "Media Details",
+      "situation": "backfill-embeddings returns {status, backfilled} and rejects max_rows outside 1..10000",
+      "spec": "14-media-details.spec.ts",
+      "test": "backfill embeddings returns status and count and validates max_rows"
+    },
+    {
+      "id": "MEDIA-14",
+      "area": "Media Details",
+      "situation": "CatalogPanel tag-filter chip filters the catalog grid with AND semantics and clears on second click",
+      "spec": "14-media-details.spec.ts",
+      "test": "catalog tag filter chip narrows the catalog grid"
+    },
+    {
+      "id": "MEDIA-15",
+      "area": "Media Details",
+      "situation": "extract embedded subtitle tracks from a video that actually contains subtitle streams",
+      "excluded": "No fixture video with embedded subtitle streams exists; generating one needs ffmpeg at test time plus a nondeterministic worker round-trip. The graceful no-tracks contract is covered by MEDIA-12.",
+      "reason": "No fixture video with embedded subtitle streams exists in the suite; generating one needs ffmpeg at test time and the extraction runs in a background worker, so the outcome is not deterministic in e2e. The graceful no-tracks contract is covered by MEDIA-12."
+    }
+  ]
+}
