@@ -367,9 +367,15 @@ export default function PlayersPanel() {
       
       const frameTime = 1 / videoFps;
       const targetTime = videoRef.current.currentTime + (frames * frameTime);
-      
-      // Keep boundaries
-      const clampedTime = Math.max(0, Math.min(videoDuration, targetTime));
+
+      // Keep boundaries. Read duration from the element: the state copy can
+      // lag (e.g. loadedmetadata fired before mount in dev StrictMode),
+      // which would clamp every step to 0.
+      const effectiveDuration = videoRef.current.duration || videoDuration;
+      if (effectiveDuration !== videoDuration) {
+        setVideoDuration(effectiveDuration);
+      }
+      const clampedTime = Math.max(0, Math.min(effectiveDuration, targetTime));
       videoRef.current.currentTime = clampedTime;
       setVideoCurrentTime(clampedTime);
     }
