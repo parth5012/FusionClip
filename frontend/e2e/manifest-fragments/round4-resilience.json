@@ -1,0 +1,39 @@
+{
+  "rows": [
+    {
+      "id": "R4RS-1",
+      "area": "FileManager",
+      "situation": "Deleting a selected file prunes selectedPaths and dirRequestId prevents slow folder responses overwriting Root",
+      "spec": "26-resilience-round4.spec.ts",
+      "test": "FileManager clears selection on delete and guards directory race"
+    },
+    {
+      "id": "R4RS-2",
+      "area": "FileManager Upload",
+      "situation": "Promise.allSettled partial upload failure alerts failure count, refreshes succeeded file, and hides internal #idx keys",
+      "spec": "26-resilience-round4.spec.ts",
+      "test": "FileManager partial upload failure alerts failure count and refreshes listing with succeeded file"
+    },
+    {
+      "id": "R4RS-3",
+      "area": "FileManager Modal",
+      "situation": "Upscale modal exposes role=dialog aria-modal=true and closes on Escape",
+      "spec": "26-resilience-round4.spec.ts",
+      "test": "FileManager upscale modal exposes role=dialog and closes on Escape"
+    },
+    {
+      "id": "R4RS-4",
+      "area": "QueueDashboard",
+      "situation": "tasksRequestId drops stale search responses arriving after newer queries",
+      "spec": "26-resilience-round4.spec.ts",
+      "test": "QueueDashboard drops stale search response arriving after newer query"
+    },
+    {
+      "id": "R4RS-5",
+      "area": "CatalogPanel & Header",
+      "situation": "Catalog keeps selected tag chip visible across media-type switches and Header toggle exposes aria-label/aria-expanded",
+      "spec": "26-resilience-round4.spec.ts",
+      "test": "CatalogPanel keeps active selected tag chip visible when switching media type and Header has aria-label"
+    }
+  ]
+}

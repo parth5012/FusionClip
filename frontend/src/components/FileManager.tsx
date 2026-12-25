@@ -78,15 +78,15 @@ export default function FileManager() {
   }>>({});
   // Drag & drop batch upload state
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
-  const [uploadProgress, setUploadProgress] = useState<Record<string, 'pending' | 'uploading' | 'done'>>({});
+  const [uploadProgress, setUploadProgress] = useState<
+    Record<string, { label: string; state: 'pending' | 'uploading' | 'done' | 'error' }>
+  >({});
   const [uploadedCount, setUploadedCount] = useState<number>(0);
   const [totalUploadCount, setTotalUploadCount] = useState<number>(0);
 
   // Batch export selection state
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
-
-  // Upscaler State
-  const [upscaleTargetFile, setUpscaleTargetFile] = useState<string | null>(null);
+  const dirRequestIdRef = useRef(0);
 
   // Upload validation limits
   const MAX_FILE_SIZE = 1024 * 1024 * 1024; // 1 GB
@@ -97,19 +97,33 @@ export default function FileManager() {
     'vtt', 'srt', 'json', 'pdf', 'txt', 'zip',
   ];
   const loadDirectory = async (dir: string) => {
+    const reqId = ++dirRequestIdRef.current;
     setLoading(true);
     setError(null);
     try {
       const data = await fetchFiles(dir);
+      if (reqId !== dirRequestIdRef.current) return;
       setCurrentDir(data.current_dir);
       setDirectories(data.directories);
       setFiles(data.files);
     } catch (err: any) {
+      if (reqId !== dirRequestIdRef.current) return;
       setError(err.message || 'Failed to populate files list.');
     } finally {
-      setLoading(false);
+      if (reqId === dirRequestIdRef.current) {
+        setLoading(false);
+      }
     }
   };
+
+  useEffect(() => {
+    if (!upscaleTarget) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setUpscaleTarget(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [upscaleTarget]);
 
   useEffect(() => {
     loadDirectory('');
@@ -238,6 +252,12 @@ export default function FileManager() {
     if (!confirm(`Are you sure you want to delete ${filePath}?`)) return;
     try {
       await deleteFile(filePath);
+      setSelectedPaths((prev) => {
+        if (!prev.has(filePath)) return prev;
+        const next = new Set(prev);
+        next.delete(filePath);
+        return next;
+      });
       loadDirectory(currentDir);
     } catch (err: any) {
       alert(err.message || 'Failed to delete file');
@@ -247,11 +267,12 @@ export default function FileManager() {
   // Create folder
   const handleCreateFolder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newFolderName.trim()) return;
+    const trimmed = newFolderName.trim();
+    if (!trimmed) return;
     setCreatingFolder(true);
     
     // Construct absolute target key virtual location prefix
-    const path = currentDir ? `${currentDir}${newFolderName}` : newFolderName;
+    const path = currentDir ? `${currentDir}${trimmed}` : trimmed;
     try {
       await createFolder(path);
       setNewFolderName('');
@@ -293,22 +314,35 @@ export default function FileManager() {
     setUploading(true);
     setTotalUploadCount(cleanJobs.length);
     setUploadedCount(0);
-    const progressInit: Record<string, 'pending' | 'uploading' | 'done'> = {};
-    cleanJobs.forEach(({ file }) => {
-      progressInit[file.name] = 'pending';
+    const progressInit: Record<string, { label: string; state: 'pending' | 'uploading' | 'done' | 'error' }> = {};
+    cleanJobs.forEach(({ file, folder }, idx) => {
+      progressInit[`${folder}${file.name}#${idx}`] = { label: file.name, state: 'pending' };
     });
     setUploadProgress(progressInit);
 
     try {
-      await Promise.all(
-        cleanJobs.map(async ({ file, folder }) => {
-          setUploadProgress((prev) => ({ ...prev, [file.name]: 'uploading' }));
-          await uploadFile(file, folder);
-          setUploadProgress((prev) => ({ ...prev, [file.name]: 'done' }));
-          setUploadedCount((c) => c + 1);
+      const results = await Promise.allSettled(
+        cleanJobs.map(async ({ file, folder }, idx) => {
+          const key = `${folder}${file.name}#${idx}`;
+          setUploadProgress((prev) => ({ ...prev, [key]: { label: file.name, state: 'uploading' } }));
+          try {
+            await uploadFile(file, folder);
+            setUploadProgress((prev) => ({ ...prev, [key]: { label: file.name, state: 'done' } }));
+            setUploadedCount((c) => c + 1);
+          } catch (itemErr) {
+            setUploadProgress((prev) => ({ ...prev, [key]: { label: file.name, state: 'error' } }));
+            throw itemErr;
+          }
         })
       );
-      await loadDirectory(currentDir);
+      const succeeded = results.filter((r) => r.status === 'fulfilled').length;
+      const failed = results.filter((r) => r.status === 'rejected').length;
+      if (succeeded > 0) {
+        await loadDirectory(currentDir);
+      }
+      if (failed > 0) {
+        alert(`Failed to upload ${failed} of ${cleanJobs.length} file(s).`);
+      }
     } catch (err: any) {
       alert(err.message || 'Failed to upload one or more files');
     } finally {
@@ -627,16 +661,18 @@ export default function FileManager() {
             />
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {Object.entries(uploadProgress).map(([name, state]) => (
-              <span key={name} className="text-[10px] px-2 py-0.5 rounded bg-slate-950 border border-slate-800 flex items-center gap-1">
-                {state === 'done' ? (
+            {Object.entries(uploadProgress).map(([key, entry]) => (
+              <span key={key} className="text-[10px] px-2 py-0.5 rounded bg-slate-950 border border-slate-800 flex items-center gap-1">
+                {entry.state === 'done' ? (
                   <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                ) : state === 'uploading' ? (
+                ) : entry.state === 'error' ? (
+                  <AlertCircle className="w-3 h-3 text-rose-400" />
+                ) : entry.state === 'uploading' ? (
                   <Loader2 className="w-3 h-3 animate-spin text-sky-400" />
                 ) : (
                   <span className="w-3 h-3 rounded-full border border-slate-600" />
                 )}
-                <span className="text-slate-400 max-w-[160px] truncate">{name}</span>
+                <span className="text-slate-400 max-w-[160px] truncate">{entry.label}</span>
               </span>
             ))}
           </div>
@@ -972,9 +1008,20 @@ export default function FileManager() {
       {upscaleTarget && (
         <div
           data-testid="upscale-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Magnific Generative Upscale"
+          onClick={() => setUpscaleTarget(null)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setUpscaleTarget(null);
+          }}
+          tabIndex={-1}
           className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-900 border border-slate-700 rounded-xl w-full max-w-lg p-5 space-y-4 shadow-2xl"
+          >
             <div className="flex items-start justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="font-bold text-sm text-white flex items-center gap-2">

@@ -195,10 +195,18 @@ export default function CatalogPanel() {
     });
   }, [mediaList, selectedFilter]);
 
-  // Extract all unique tags present across assets
+  // Extract all unique tags present across assets, keeping any active selected
+  // tag visible even when switching media-type filters.
   const availableTags = useMemo(() => {
-    return extractAllTags(typeFiltered);
-  }, [typeFiltered]);
+    const tags = extractAllTags(typeFiltered);
+    const seen = new Set(tags.map((t) => t.name));
+    selectedTags.forEach((name) => {
+      if (!seen.has(name)) {
+        tags.push({ name, count: 0 });
+      }
+    });
+    return tags;
+  }, [typeFiltered, selectedTags]);
 
   // Filter 2: Tag filter (AND semantics across selected tags)
   const tagFiltered = useMemo(() => {
