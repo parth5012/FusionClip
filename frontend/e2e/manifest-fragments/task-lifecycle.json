@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "area": "Task Lifecycle",
+  "rows": [
+    {
+      "id": "TASKS-1",
+      "area": "Task Lifecycle",
+      "situation": "task list returns a paginated envelope with the documented task fields",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task list returns a paginated envelope"
+    },
+    {
+      "id": "TASKS-2",
+      "area": "Task Lifecycle",
+      "situation": "task list status filter only returns tasks in the requested status and unknown statuses match nothing",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task list status filter only returns tasks"
+    },
+    {
+      "id": "TASKS-3",
+      "area": "Task Lifecycle",
+      "situation": "task list pagination splits the newest tasks into distinct pages",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task list pagination splits"
+    },
+    {
+      "id": "TASKS-4",
+      "area": "Task Lifecycle",
+      "situation": "task counts endpoint returns the four running/pending/failed/completed buckets",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task counts endpoint returns"
+    },
+    {
+      "id": "TASKS-5",
+      "area": "Task Lifecycle",
+      "situation": "task error types endpoint returns the documented diagnostic categories",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task error types endpoint returns"
+    },
+    {
+      "id": "TASKS-6",
+      "area": "Task Lifecycle",
+      "situation": "gpu health endpoint reports availability, model registry, and queue metrics",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "gpu health endpoint reports"
+    },
+    {
+      "id": "TASKS-7",
+      "area": "Task Lifecycle",
+      "situation": "task status endpoint reports PENDING for an invalid id instead of 404",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task status endpoint reports PENDING"
+    },
+    {
+      "id": "TASKS-8",
+      "area": "Task Lifecycle",
+      "situation": "task logs endpoint returns 404 for an unknown task id",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task logs endpoint returns 404"
+    },
+    {
+      "id": "TASKS-9",
+      "area": "Task Lifecycle",
+      "situation": "task retry endpoint returns 404 for an unknown task id",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task retry endpoint returns 404"
+    },
+    {
+      "id": "TASKS-10",
+      "area": "Task Lifecycle",
+      "situation": "task logs endpoint returns parsed lifecycle events for a real task",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task logs endpoint returns lifecycle events"
+    },
+    {
+      "id": "TASKS-11",
+      "area": "Task Lifecycle",
+      "situation": "task retry endpoint rejects a completed task with 400 (documented retry-only-for-failed behavior)",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task retry endpoint rejects a completed task"
+    },
+    {
+      "id": "TASKS-12",
+      "area": "Task Lifecycle",
+      "situation": "dispatched thumbnail task reaches a terminal state and appears in the task list (worker-dependent)",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "dispatched thumbnail task completes"
+    },
+    {
+      "id": "TASKS-13",
+      "area": "Task Lifecycle",
+      "situation": "task retry endpoint re-queues a failed task (worker-dependent)",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "task retry endpoint re-queues"
+    },
+    {
+      "id": "TASKS-14",
+      "area": "Task Lifecycle",
+      "situation": "queue dashboard renders seeded task rows and filters them by status",
+      "spec": "15-task-lifecycle.spec.ts",
+      "test": "queue dashboard renders seeded tasks"
+    }
+  ]
+}
