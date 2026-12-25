@@ -729,9 +729,10 @@ def clone_elevenlabs_voice(
         raise HTTPException(status_code=400, detail="Invalid audio file format. Upload MP3, WAV, or OGG audio.")
 
     temp_path = scratchpad.get_temp_path(suffix=".mp3")
+    raw_audio = file.file.read()
     try:
         with open(str(temp_path), "wb") as f:
-            f.write(file.file.read())
+            f.write(raw_audio)
 
         duration = parse_duration(str(temp_path))
         if duration > 60.0:
@@ -755,8 +756,7 @@ def clone_elevenlabs_voice(
             db.add(Configuration(key=key, value=voice_id))
         db.commit()
 
-        data = file.file.read()
-        data = data or b""
+        data = raw_audio or b""
         stored_name = f"voice_clone_{int(time.time())}_{uuid.uuid4().hex[:8]}.mp3"
         upload_success = upload_object(data, stored_name, content_type="audio/mpeg")
         _save_asset(

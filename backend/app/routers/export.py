@@ -72,7 +72,11 @@ def export_batch_assets(payload: AssetBatchExportIn, db: Session = Depends(get_d
 @router.get("/api/export/status/{task_id}", response_model=ExportStatusOut)
 def get_export_status(task_id: str, db: Session = Depends(get_db)):
     """Retrieve runtime progress and presigned download URL for an export job."""
-    db_task = db.query(Task).filter(Task.task_id == task_id).first()
+    db_task = (
+        db.query(Task)
+        .filter(Task.task_id == task_id, Task.name == "batch_export")
+        .first()
+    )
     if not db_task:
         raise HTTPException(status_code=404, detail="Export task not found")
 
@@ -96,7 +100,11 @@ def get_export_status(task_id: str, db: Session = Depends(get_db)):
 @router.get("/api/export/download/{task_id}")
 def get_export_download(task_id: str, db: Session = Depends(get_db)):
     """Get presigned download URL for a completed export task."""
-    db_task = db.query(Task).filter(Task.task_id == task_id).first()
+    db_task = (
+        db.query(Task)
+        .filter(Task.task_id == task_id, Task.name == "batch_export")
+        .first()
+    )
     if not db_task:
         raise HTTPException(status_code=404, detail="Export task not found")
 

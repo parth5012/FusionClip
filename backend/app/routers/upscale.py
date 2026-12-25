@@ -100,12 +100,15 @@ async def trigger_upscale(
     """
     raw_body = {}
     if (request.headers.get("content-type") or "").split(";")[0].strip() == "application/json":
-        try:
-            parsed = await request.json()
-            if isinstance(parsed, dict):
-                raw_body = parsed
-        except Exception:
-            raw_body = {}
+        body_bytes = await request.body()
+        if body_bytes.strip():
+            try:
+                parsed = json.loads(body_bytes)
+            except Exception:
+                raise HTTPException(status_code=400, detail="Invalid JSON request body")
+            if not isinstance(parsed, dict):
+                raise HTTPException(status_code=400, detail="Request body must be a JSON object")
+            raw_body = parsed
 
     if path is not None:
         # The legacy Celery dispatch carries no Precision inputs — accepting them
@@ -122,7 +125,10 @@ async def trigger_upscale(
                     "supported on the legacy Celery dispatch (?path=); POST a JSON body instead"
                 ),
             )
-        legacy = LegacyUpscaleRequest(**raw_body)
+        try:
+            legacy = LegacyUpscaleRequest(**raw_body)
+        except ValidationError as e:
+            raise HTTPException(status_code=422, detail=e.errors())
         task_id = f"upscale_{uuid.uuid4().hex[:8]}"
         db_task = Task(task_id=task_id, name="upscale", status="PROCESSING", progress=0)
         db.add(db_task)
@@ -207,7 +213,7 @@ async def trigger_upscale(
             ("fractality", fractality),
             ("hdr", hdr),
         ]:
-            if val < -10.0 or val > 10.0:
+            if not (val == val) or val < -10.0 or val > 10.0:
                 raise HTTPException(
                     status_code=400,
                     detail=f"Slider '{name}' value {val} must be between -10 and +10.",

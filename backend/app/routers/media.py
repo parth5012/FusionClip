@@ -119,7 +119,7 @@ def list_media(
 @router.get("/api/media/search")
 def search_media(
     query: str = Query(...),
-    limit: int = Query(10),
+    limit: int = Query(10, ge=0),
     threshold: float = Query(0.2, description="Minimum relevance score threshold"),
     tag: Optional[List[str]] = Query(None),
     tags: Optional[str] = Query(None),
