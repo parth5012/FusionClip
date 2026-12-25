@@ -1,0 +1,123 @@
+{
+  "rows": [
+    {
+      "id": "GENBR-1",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "presets and tiers endpoints return the same model surface (tiers, default tier, models, descriptions, requirements)",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "bgremove presets and tiers endpoints describe the same tier surface"
+    },
+    {
+      "id": "GENBR-2",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "bgremove request without image_path is rejected by schema validation with a 422 detail array",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "bgremove rejects a request without image_path with 422"
+    },
+    {
+      "id": "GENBR-3",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "bgremove rejects traversal, absolute, backslash and video image_path values with 400 and a descriptive detail",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "bgremove rejects unsafe and video image_path values with 400"
+    },
+    {
+      "id": "GENBR-4",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "bgremove rejects an unsupported tier with 400 listing the supported tiers",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "bgremove rejects an unsupported tier with 400"
+    },
+    {
+      "id": "GENBR-5",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "bgremove reports a source that is not in storage as 400 source_not_found instead of leaking a storage error",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "bgremove reports a missing storage object as 400 source_not_found"
+    },
+    {
+      "id": "GENBR-6",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "bgremove status for an unknown task id returns 404 with the task id in the detail",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "bgremove status for an unknown task id returns 404"
+    },
+    {
+      "id": "GENBR-7",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "tts requires the text query param (422) and, without an ElevenLabs key, returns the documented 503 instead of inventing audio",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "tts endpoint requires text and returns documented 503 without an ElevenLabs key"
+    },
+    {
+      "id": "GENBR-8",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "voice-list without an ElevenLabs key returns the documented 503 detail",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "voice-list without an ElevenLabs key returns documented 503"
+    },
+    {
+      "id": "GENBR-9",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "sound-effect requires the prompt form field (422) and reports a missing key as 503",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "sound-effect validates prompt and reports a missing key as 503"
+    },
+    {
+      "id": "GENBR-10",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "voice-clone requires the file upload (422) and, with a real WAV fixture but no key, stops at 503 before any provider call",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "voice-clone validates the sample upload and reports a missing key as 503"
+    },
+    {
+      "id": "GENBR-11",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "music and video endpoints reject missing/typed/bounded params and unsafe or missing sources before running inference",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "music and video endpoints validate parameters before running inference"
+    },
+    {
+      "id": "GENBR-12",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "gemini image/video require prompt (422, plus timeout >= 1) and return the documented 503 without a Gemini key",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "gemini image and video endpoints validate prompt and missing key"
+    },
+    {
+      "id": "GENBR-13",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "generation panel renders all modality tabs, the three capability cards, missing-key warnings and the idle output stage",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "generation panel renders modality tabs, capability cards, and key warnings"
+    },
+    {
+      "id": "GENBR-14",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "generation panel shows the Generation Failed alert with the provider detail when the text-generation call fails (mocked with page.route)",
+      "spec": "16-bgremove-generation.spec.ts",
+      "test": "generation panel surfaces a mocked provider failure as an error message"
+    },
+    {
+      "id": "GENBR-15",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "bgremove success path producing an alpha-correct PNG derivative linked to its source",
+      "excluded": "Needs multi-GB background-removal model weights and GPU admission; the segmentation math is covered by backend unit tests.",
+      "reason": "Needs rembg/u2net or birefnet-general weights plus GPU admission; real segmentation is not deterministic e2e and the ML pipeline is covered by backend unit tests."
+    },
+    {
+      "id": "GENBR-16",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "real ElevenLabs TTS, sound-effect and voice-clone success responses",
+      "excluded": "Needs a real ElevenLabs key and an external paid call, which the e2e stack must not make.",
+      "reason": "Requires a real provider key and an external API call, which the e2e suite forbids; only the missing-key/validation contracts are tested (GENBR-7..10)."
+    },
+    {
+      "id": "GENBR-17",
+      "area": "Background Removal & Generation Contracts",
+      "situation": "real Gemini image/video, MusicGen music and SVD video success responses",
+      "excluded": "Needs a real Gemini key or multi-GB local weights with long inference; the no-key contracts are covered by GENBR-12/13.",
+      "reason": "Requires provider keys or multi-GB model weights and long GPU inference; e2e asserts the validation and missing-key envelopes instead (GENBR-11, GENBR-12)."
+    }
+  ]
+}
