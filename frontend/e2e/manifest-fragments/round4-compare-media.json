@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "id": "R4CM-1",
+      "area": "BeforeAfterModal",
+      "situation": "BeforeAfterModal uses clip-path across real ArrowLeft movement without squishing before image width, normalizes lens aspect/posRef, and sets role=dialog",
+      "spec": "25-compare-media-round4.spec.ts",
+      "test": "BeforeAfterModal clips without squishing the before image across divider movement and exposes role=dialog"
+    },
+    {
+      "id": "R4CM-2",
+      "area": "Upscale CompareSlider",
+      "situation": "CompareSlider renders Before image with computed filter none (removes dishonest blur-[0.6px])",
+      "spec": "25-compare-media-round4.spec.ts",
+      "test": "Upscale CompareSlider removes artificial blur on before image"
+    },
+    {
+      "id": "R4CM-3",
+      "area": "PlayersPanel",
+      "situation": "PlayersPanel transitions Pause->Play from play->ended events and clears stale genVideo on library switch",
+      "spec": "25-compare-media-round4.spec.ts",
+      "test": "PlayersPanel syncs play to ended events and clears stale genVideo on library switch"
+    },
+    {
+      "id": "R4CM-4",
+      "area": "SettingsPanel",
+      "situation": "Save Endpoint preserves server-persisted running intent without flipping live offline UI",
+      "spec": "25-compare-media-round4.spec.ts",
+      "test": "SettingsPanel Save Endpoint preserves server-persisted running intent without flipping live offline UI"
+    }
+  ]
+}
