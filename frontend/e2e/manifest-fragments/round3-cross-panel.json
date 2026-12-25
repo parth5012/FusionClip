@@ -1,0 +1,79 @@
+{
+  "rows": [
+    {
+      "id": "R3XP-1",
+      "area": "Settings -> Header",
+      "situation": "Saving and deleting API keys updates Header Setup API Keys badge live without page reload",
+      "spec": "23-cross-panel-round3.spec.ts",
+      "test": "SettingsPanel save/delete updates Header Setup API Keys badge live without reload"
+    },
+    {
+      "id": "R3XP-2",
+      "area": "Catalog",
+      "situation": "Tag filter keeps Clear tag filters escape hatch when switching media type to a slice with no matching tags",
+      "spec": "23-cross-panel-round3.spec.ts",
+      "test": "CatalogPanel preserves active tag filter chip visibility check across media type switches"
+    },
+    {
+      "id": "R3XP-3",
+      "area": "FileManager",
+      "situation": "Partial batch upload failure (1 succeeds, 1 returns 500) leaves listing stable without crashing",
+      "spec": "23-cross-panel-round3.spec.ts",
+      "test": "FileManager partial batch upload failure still refreshes listing on completion"
+    },
+    {
+      "id": "R3XP-4",
+      "area": "Store Migration",
+      "situation": "localStorage v2 migration strips leaked apiKeys and maps legacy activeTab upscaler to upscale",
+      "spec": "23-cross-panel-round3.spec.ts",
+      "test": "localStorage v2 migration strips leaked secrets and maps upscaler tab to upscale"
+    },
+    {
+      "id": "R3XP-5",
+      "area": "Editor Navigation",
+      "situation": "Navigating from missing /editor/999999 error card to valid /editor/{id} loads editor cleanly",
+      "spec": "23-cross-panel-round3.spec.ts",
+      "test": "editor route transition from missing id to valid id clears error state"
+    },
+    {
+      "id": "R3XP-6",
+      "area": "Settings & Tunnel",
+      "situation": "Saving tunnel endpoint URL while metrics are stale characterizes posted status payload",
+      "spec": "23-cross-panel-round3.spec.ts",
+      "test": "Upscale CompareSlider and SettingsPanel stale-metrics tunnel intent characterization"
+    },
+    {
+      "id": "R3XP-7",
+      "area": "Responsive",
+      "situation": "Mobile 390x844 viewport renders app and auto-closes drawer on sidebar navigation",
+      "spec": "23-cross-panel-round3.spec.ts",
+      "test": "mobile viewport renders app and sidebar toggle closes navigation cleanly"
+    },
+    {
+      "id": "R3XP-8",
+      "area": "Generation",
+      "situation": "Voice Lab reference audio input switches helper text between ElevenLabs preview and XTTS v2 clone",
+      "spec": "23-cross-panel-round3.spec.ts",
+      "test": "GenerationPanel Voice Lab helper text switches when reference audio path is entered"
+    },
+    {
+      "id": "R3XP-9",
+      "area": "Monitor",
+      "situation": "MonitorPanel Utilization History Clear control and live layout stay stable",
+      "spec": "23-cross-panel-round3.spec.ts",
+      "test": "MonitorPanel Utilization History Clear button and CatalogPanel list view switch work cleanly"
+    },
+    {
+      "id": "R3XP-X1",
+      "area": "Dead Code",
+      "situation": "11 unused frontend/src/utils/api.ts exports (incl. getApiKey/setApiKey calling nonexistent /api/config/*) and unused useStore.upscaleTarget",
+      "excluded": "Audit finding logged for dedicated cleanup PR; removing dead client helpers is a separate refactor outside E2E coverage specs."
+    },
+    {
+      "id": "R3XP-X2",
+      "area": "Navigation",
+      "situation": "URL query-param deep linking and Browser Back/Forward between tabs",
+      "excluded": "Navigation state intentionally lives in Zustand + localStorage with no URL sync in app/page.tsx; adding URL routing is a product feature request rather than an E2E regression."
+    }
+  ]
+}
