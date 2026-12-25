@@ -1,0 +1,138 @@
+{
+  "rows": [
+    {
+      "id": "SURF-01",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "skin-enhance presets endpoint returns the full input surface contract (modes, engines, five presets with prompt/guidance/noise/description, slider ranges and defaults, skin_detail semantics, dimension ceilings, video_supported=false, faces_only=true)",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "skin-enhance presets endpoint returns the full input surface contract"
+    },
+    {
+      "id": "SURF-02",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "skin-enhance POST refuses a bad mode and out-of-range or fractional slider values with 400 and an actionable detail (never a silent clamp)",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "skin-enhance POST refuses bad mode and out-of-range or fractional sliders with 400"
+    },
+    {
+      "id": "SURF-03",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "skin-enhance POST refuses a flexible-only preset in faithful mode, an unknown flexible preset, and a traversal image_path, each with 400",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "skin-enhance POST refuses preset outside flexible mode and unsafe image paths with 400"
+    },
+    {
+      "id": "SURF-04",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "header with both provider keys configured hides the Setup API Keys warning, and with running tunnel intent plus connected metrics shows the Colab Connected badge naming the tunnel URL; static Postgres/MinIO/Queue badges present",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "header hides the setup warning and shows Colab connected when keys and tunnel are healthy"
+    },
+    {
+      "id": "SURF-05",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "header with only one provider key configured still shows the Setup API Keys warning, and with running tunnel intent but disconnected metrics shows the Colab badge honestly offline",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "header warns on partial keys and stays offline when tunnel intent runs without live metrics"
+    },
+    {
+      "id": "SURF-06",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "header keeps static Postgres/MinIO/Queue badges and honest defaults (setup warning visible, Colab offline) when the secrets, settings and metrics endpoints all fail",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "header keeps static badges and honest defaults when settings endpoints fail"
+    },
+    {
+      "id": "SURF-07",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "uploading a local .srt to the players panel adds a <track>, enables and auto-selects it in the subtitle selector, and the toggle button plus Off selection switch subtitles off and on",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "uploading a local SRT adds a selectable subtitle track and toggles visibility"
+    },
+    {
+      "id": "SURF-08",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "uploading a non-subtitle file to the players panel shows the invalid-format error, adds no track, and leaves the subtitle selector disabled",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "uploading a non-subtitle file shows a format error and adds no track"
+    },
+    {
+      "id": "SURF-09",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "selecting a library video in the players panel fetches its subtitle tracks and auto-selects the first, switching tracks moves the selection, Extract Subs appends the embedded track without stealing selection, and returning to the demo video clears all tracks",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "library video fetches tracks, auto-selects the first, extracts more, and clears on demo"
+    },
+    {
+      "id": "SURF-10",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "frame step buttons (+1f, +10f, -10f at the 30 FPS standard) and the scrubber actually move video currentTime on a decodable clip served via route interception",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "frame step buttons and scrubber move playback position on a decodable clip"
+    },
+    {
+      "id": "SURF-11",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "audio and video volume sliders step by keyboard, mute zeroes the slider while retaining the stored volume, raising volume unmutes video, and loop checkbox, video playback-rate select and FPS-standard select all hold their chosen values",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "player volume, mute, loop, rate and FPS controls hold their selected state"
+    },
+    {
+      "id": "SURF-12",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "drag-over on the file manager shows the Drop files to upload overlay and drag-leave hides it",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "dragging over the file manager shows the drop overlay and leaving hides it"
+    },
+    {
+      "id": "SURF-13",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "dropping a file onto the file manager uploads it through the real storage API and it appears in the current directory listing (cleaned up afterwards)",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "dropping a file onto the file manager uploads it into the listing"
+    },
+    {
+      "id": "SURF-14",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "before/after modal opened from a catalog asset with upscaled_assets shows the Compare title and Original/Upscaled labels, locks body scroll, moves the divider with ArrowRight/ArrowLeft, and closes via the X button, a backdrop click, and Escape (scroll lock released each time)",
+      "spec": "19-remaining-surfaces.spec.ts",
+      "test": "before/after modal opens from catalog, arrows move the divider, and button backdrop and Escape each close it"
+    },
+    {
+      "id": "SURF-X1",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "waveform voice-clone marker chips and Regions overlays rendered from the waveAudio store clip",
+      "excluded": "Markers only exist after a real local voice-clone generation completes (GPU/provider-bound); no e2e seam injects waveAudio into the zustand store without modifying product code, and mocking the generation POST would not exercise the store hand-off being claimed."
+    },
+    {
+      "id": "SURF-X2",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "waveform zoom slider visibly re-rendering the WaveSurfer canvas at the new px-per-second scale",
+      "excluded": "WaveSurfer loads its demo audio from a remote URL and renders to canvas; asserting pixel scale of a remote-streamed canvas is brittle and network-dependent. The zoom control's existence/interactivity is already covered by 06-media-players, and no product behavior beyond the slider state differs."
+    },
+    {
+      "id": "SURF-X3",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "before/after modal touch-drag divider movement (touchstart/touchmove handlers)",
+      "excluded": "Touch handlers call the identical applyPos path as the mouse and keyboard handlers covered by SURF-14; Playwright touchscreen drags against a synthetic-pointer component produce non-deterministic divider positions, so the touch entry point adds no distinct verifiable behavior."
+    },
+    {
+      "id": "SURF-X4",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "file manager recursive folder drop via webkit entries (dropping a directory tree preserving nested folders)",
+      "excluded": "Synthetic DataTransfer objects in Chromium cannot carry a real directory FileSystemDirectoryEntry tree, and Playwright has no OS-level drag source; the file-drop upload path is covered by SURF-13 and the recursive reader is unit-shaped logic over browser APIs that cannot be faithfully constructed in e2e."
+    },
+    {
+      "id": "SURF-X5",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "player speed/volume/FPS settings persisting across page reload",
+      "excluded": "PlayersPanel keeps these in useState only with no storage write anywhere in the source; there is no persistence behavior to verify, and a test asserting values reset would lock in the absence of a feature rather than a user-visible contract."
+    },
+    {
+      "id": "SURF-X6",
+      "area": "Remaining surfaces (round 2)",
+      "situation": "real GPU skin-enhancement happy path through POST /api/skin-enhance from the presets surface",
+      "excluded": "Requires a GPU host with GFPGAN/DiffBIR weights; the degraded envelope on GPU-less hosts and the mocked completed path (including compare) are already covered by 10-skin-enhancer, and inventing a fake forward pass in product code is explicitly out of bounds."
+    }
+  ]
+}
