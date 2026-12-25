@@ -345,11 +345,6 @@ class ErrorTypesResponse(BaseModel):
     error_types: List[str]
 
 
-class RetryResponse(BaseModel):
-    message: str
-    task_id: str
-
-
 @router.get("/api/tasks/list", response_model=TaskListResponse)
 def list_tasks(
     page: int = Query(1, ge=1),
@@ -420,30 +415,4 @@ def get_task_logs(task_id: str, db: Session = Depends(get_db)):
         traceback=db_task.traceback,
         event_count=len(events),
     )
-
-
-@router.post("/api/tasks/{task_id}/retry", response_model=RetryResponse)
-def retry_task(task_id: str, db: Session = Depends(get_db)):
-    """Manually retry a failed task."""
-    db_task = db.query(Task).filter(Task.task_id == task_id).first()
-    if not db_task:
-        raise HTTPException(status_code=404, detail="Task not found")
-
-    if db_task.status not in ("FAILED", "PENDING_RETRY"):
-        raise HTTPException(status_code=400, detail=f"Cannot retry task in {db_task.status} status")
-
-    db_task.status = "PROCESSING"
-    db_task.error = None
-    db_task.error_type = None
-    db_task.traceback = None
-    db_task.retry_count = 0
-    db_task.last_retry_at = datetime.utcnow()
-    db.commit()
-
-    if db_task.name == "upscale":
-        process_multimedia_task.apply_async(args=["", "transcode"], task_id=task_id)
-    else:
-        process_multimedia_task.apply_async(args=["", db_task.name], task_id=task_id)
-
-    return RetryResponse(message="Task queued for retry", task_id=task_id)
 
