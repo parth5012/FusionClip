@@ -1,0 +1,114 @@
+{
+  "rows": [
+    {
+      "id": "R3BE-1",
+      "area": "Tasks",
+      "situation": "POST /api/tasks/process rejects legacy upscale migration and unknown task_type with 400",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "POST /api/tasks/process rejects upscale migration and unknown task_type with 400"
+    },
+    {
+      "id": "R3BE-2",
+      "area": "Tasks",
+      "situation": "GET /api/tasks/list enforces page/page_size bounds and filters by lowercase status + task_type alias",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "GET /api/tasks/list enforces pagination bounds and supports lowercase status + task_type alias"
+    },
+    {
+      "id": "R3BE-3",
+      "area": "Media",
+      "situation": "GET /api/media/search validates limit>=0 (fix unhandled 500), requires query, handles threshold>1 and % wildcard",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "GET /api/media/search validates limit>=0, requires query, handles threshold>1 and % wildcard"
+    },
+    {
+      "id": "R3BE-4",
+      "area": "Media",
+      "situation": "Multi-tag AND filtering works case-insensitively across repeated tag and comma tags params on /media and /media/search",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "multi-tag AND filtering works case-insensitively across tag + tags params"
+    },
+    {
+      "id": "R3BE-5",
+      "area": "Tags",
+      "situation": "PUT /api/media/{id}/tags deduplicates, skips blank entries, clears with [], returns 200 on unassigned delete, enforces 50/64 caps",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "PUT /api/media/{id}/tags deduplicates, skips blanks, clears with [], and enforces length caps"
+    },
+    {
+      "id": "R3BE-6",
+      "area": "Subtitles",
+      "situation": "Subtitle content/delete enforce cross-asset isolation (404) and 2MB max upload size (400)",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "subtitles enforce cross-asset isolation and 2MB max upload size"
+    },
+    {
+      "id": "R3BE-7",
+      "area": "Storage",
+      "situation": "create-folder rejects slashes-only path with 400 and upload rejects missing file with 422",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "storage create-folder rejects slashes-only path and upload rejects missing file"
+    },
+    {
+      "id": "R3BE-8",
+      "area": "Storage",
+      "situation": "DELETE /api/storage/delete removes S3 object (characterizes orphan MediaAsset DB row)",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "storage delete removes S3 object (characterizes orphan DB row)"
+    },
+    {
+      "id": "R3BE-9",
+      "area": "Export",
+      "situation": "Export status/download filter Task.name==batch_export (fix fabricated URL) and /batch remaps validation errors to 400 + accepts duplicate ids",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "export status/download return 404 for non-export task ids and batch remaps validation errors to 400"
+    },
+    {
+      "id": "R3BE-10",
+      "area": "CORS",
+      "situation": "CORS rejects disallowed origin, omits credentials, allows localhost:3000, and POST / returns 405",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "CORS rejects disallowed origin, omits credentials, and POST / returns 405"
+    },
+    {
+      "id": "R3BE-11",
+      "area": "Upscale",
+      "situation": "Upscale rejects malformed JSON (400), invalid legacy body (422), NaN creativity, cross-mode 422s, invalid preset/category/bounds",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "upscale rejects malformed JSON (400), invalid legacy body (422), NaN, and cross-mode controls"
+    },
+    {
+      "id": "R3BE-12",
+      "area": "Editor",
+      "situation": "Editor validates slider types/bounds, NaN, cropAspect alias, corrupt PNG source_unreadable, and GET /recipes missing source",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "editor validates slider types/bounds, cropAspect alias, corrupt image, and missing GET /recipes"
+    },
+    {
+      "id": "R3BE-13",
+      "area": "Skin Enhance",
+      "situation": "Skin enhance rejects non-finite NaN and unknown preset in flexible mode with 400",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "skin-enhance rejects non-finite NaN and unknown preset in flexible mode"
+    },
+    {
+      "id": "R3BE-14",
+      "area": "Generate & Settings",
+      "situation": "Generation image/tts/gemini-video parameter bounds, wrong Colab HTTP bridge token 401, and double secret DELETE idempotency",
+      "spec": "21-backend-round3.spec.ts",
+      "test": "generate image/tts/gemini-video enforce parameter bounds and settings double-delete/token checks"
+    },
+    {
+      "id": "R3BE-X1",
+      "area": "Generate",
+      "situation": "voice-clone double-read 0-byte upload fix requires a live ElevenLabs key to reach line 758",
+      "excluded": "Fixed in backend/app/routers/generate.py (read raw_audio once before writing temp file and uploading to MinIO). Live E2E execution requires a valid ElevenLabs API key; covered by code review and unit tests."
+    },
+    {
+      "id": "R3BE-X2",
+      "area": "Generate",
+      "situation": "POST /api/generate/music duration bounds and GPU-less 500 envelope",
+      "excluded": "Music generation endpoint currently lacks duration validation and raises 500 without transformers/GPU weights. Tracked as a known limitation until GPU-optional degraded envelope parity is prioritized."
+    }
+  ]
+}
