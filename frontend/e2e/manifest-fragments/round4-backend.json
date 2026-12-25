@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "id": "R4BE-1",
+      "area": "Storage",
+      "situation": "DELETE /api/storage/delete deletes matching MediaAsset DB rows, subtitle S3 objects (asset.subtitles), and blocks batch export",
+      "spec": "24-backend-round4.spec.ts",
+      "test": "DELETE /api/storage/delete removes MediaAsset DB row, subtitle S3 object, and blocks batch export"
+    },
+    {
+      "id": "R4BE-2",
+      "area": "Storage",
+      "situation": "POST /api/storage/create-folder rejects whitespace-only folder names with 400",
+      "spec": "24-backend-round4.spec.ts",
+      "test": "POST /api/storage/create-folder rejects whitespace-only folder name with 400"
+    },
+    {
+      "id": "R4BE-3",
+      "area": "FFmpeg Worker & Tasks",
+      "situation": "run_ffmpeg_with_progress checks returncode on corrupt MP4 and tasks/list search matches both task_id and Task.name (non-vacuous)",
+      "spec": "24-backend-round4.spec.ts",
+      "test": "POST /api/tasks/process transcode on corrupt mp4 fails instead of silently succeeding"
+    },
+    {
+      "id": "R4BE-4",
+      "area": "Batch Export",
+      "situation": "export_batch_zip fails cleanly on missing objects instead of producing an empty SUCCESS ZIP",
+      "spec": "24-backend-round4.spec.ts",
+      "test": "POST /api/storage/download-batch fails on missing object instead of producing empty SUCCESS ZIP"
+    },
+    {
+      "id": "R4BE-5",
+      "area": "Colab Bridge",
+      "situation": "POST /api/colab/tunnel status=disconnected clears live connected flag and generate/text rejects empty prompt before Colab dispatch",
+      "spec": "24-backend-round4.spec.ts",
+      "test": "POST /api/colab/tunnel status=disconnected clears live connected flag immediately"
+    },
+    {
+      "id": "R4BE-6",
+      "area": "Generate",
+      "situation": "generate/text rejects empty/whitespace prompt before mock fallback; audio/image reject NaN; music enforces duration 10-300 and non-empty prompt",
+      "spec": "24-backend-round4.spec.ts",
+      "test": "generate/text rejects empty prompt, audio/image reject NaN, and music validates duration"
+    }
+  ]
+}
