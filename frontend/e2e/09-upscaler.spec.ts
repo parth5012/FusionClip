@@ -139,7 +139,7 @@ test.describe('Magnific Upscaler Ship Flow', () => {
     cleanupPaths.push(panelSrc);
 
     await page.goto('/');
-    await navigateToTab(page, 'Magnific Upscaler');
+    await navigateToTab(page, 'Upscale Studio');
     await expect(page.getByText('Magnific Generative Upscaler')).toBeVisible({ timeout: 15000 });
 
     /* ── Preset registry buttons rendered (engine-wired) ── */

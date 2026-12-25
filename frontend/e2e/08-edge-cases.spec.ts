@@ -1,4 +1,12 @@
-import { test, expect, API_BASE, apiDeleteFile, apiListFiles } from './fixtures';
+import {
+  test,
+  expect,
+  API_BASE,
+  WS_URL,
+  apiDeleteFile,
+  apiListFiles,
+  apiResetSecrets,
+} from './fixtures';
 
 /**
  * Suite 8 — Edge Cases & Error Handling
@@ -7,6 +15,12 @@ import { test, expect, API_BASE, apiDeleteFile, apiListFiles } from './fixtures'
  * and error recovery paths.
  */
 test.describe('Edge Cases & Error Handling', () => {
+  // Earlier specs save fake provider keys; a leftover invalid key turns
+  // generation calls into provider 400s. Reset so each test is independent.
+  test.beforeEach(async () => {
+    await apiResetSecrets();
+  });
+
   test('uploading empty file body is handled gracefully', async () => {
     const formData = new FormData();
     formData.append('file', new Blob([]), 'empty-file.txt');
@@ -69,6 +83,12 @@ test.describe('Edge Cases & Error Handling', () => {
     );
     expect(res.ok).toBeTruthy();
     const body = await res.json();
+    if (body.degraded === true) {
+      // No GPU in this environment: the documented honest refusal is a valid
+      // outcome, same contract as 05-generation-catalog.
+      expect(typeof body.reason).toBe('string');
+      return;
+    }
     expect(body.status).toBe('COMPLETED');
     expect(body.parameters.steps).toBe(1);
     expect(body.parameters.scale).toBe(0.1);
@@ -104,12 +124,12 @@ test.describe('Edge Cases & Error Handling', () => {
   });
 
   test('WebSocket handles rapid connect/disconnect gracefully', async ({ page }) => {
-    const result = await page.evaluate(async () => {
+    const result = await page.evaluate(async (wsUrl) => {
       const results: boolean[] = [];
 
       for (let i = 0; i < 5; i++) {
         try {
-          const ws = new WebSocket('ws://localhost:8000/api/ws/tasks');
+          const ws = new WebSocket(wsUrl);
           await new Promise<void>((resolve) => {
             ws.onopen = () => { results.push(true); resolve(); };
             ws.onerror = () => { results.push(false); resolve(); };
@@ -123,10 +143,11 @@ test.describe('Edge Cases & Error Handling', () => {
       }
 
       return results;
-    });
+    }, WS_URL);
 
-    // At least some connections should succeed
-    expect(result.length).toBeGreaterThan(0);
+    // At least some connections should succeed (and each attempt records one)
+    expect(result.length).toBe(5);
+    expect(result.some(Boolean)).toBeTruthy();
   });
 
   test('multiple concurrent file uploads do not conflict', async () => {

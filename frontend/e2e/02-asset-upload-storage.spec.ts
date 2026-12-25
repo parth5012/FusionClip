@@ -48,11 +48,17 @@ test.describe('Asset Upload & Storage', () => {
       timeout: 15000,
     });
 
-    // Verify via API that the file exists in MinIO
-    const listing = await apiListFiles('');
-    const uploaded = listing.files.find((f: any) => f.name === TEST_FILES.image.name);
-    expect(uploaded).toBeTruthy();
-    expect(uploaded.path).toContain(TEST_FILES.image.name);
+    // Verify via API that the file exists in MinIO. Poll: the UI text can
+    // appear from the upload progress before the listing round-trip settles.
+    await expect
+      .poll(
+        async () => {
+          const listing = await apiListFiles('');
+          return listing.files.find((f: any) => f.name === TEST_FILES.image.name)?.path;
+        },
+        { timeout: 15000 },
+      )
+      .toBeTruthy();
 
     // Cleanup
     fs.unlinkSync(tmpFile);
@@ -86,8 +92,9 @@ test.describe('Asset Upload & Storage', () => {
     if (await folderInput.isVisible()) {
       await folderInput.fill(testFolderName);
 
-      // Submit form
-      const createBtn = page.locator('button').filter({ hasText: /create|add/i }).first();
+      // Submit form - the submit button is labelled "Folder" (icon + text),
+      // not "create"/"add", and sits inside the same <form> as the input.
+      const createBtn = page.locator('form').filter({ has: folderInput }).locator('button[type="submit"]');
       await createBtn.click();
 
       // The folder should appear in the directory listing

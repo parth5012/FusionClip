@@ -13,7 +13,7 @@ from celery.result import AsyncResult
 from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, func
-from pydantic import BaseModel
+from pydantic import AliasChoices, BaseModel
 
 from app.celery_app import celery
 from app.config import settings
@@ -355,7 +355,9 @@ def list_tasks(
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
     status_filter: Optional[str] = Query(None, alias="status"),
-    task_type: Optional[str] = Query(None, alias="type"),
+    # The dashboard sends `task_type`, older clients send `type`; accept both.
+    # (Sending only `task_type` previously made the type filter a silent no-op.)
+    task_type: Optional[str] = Query(None, validation_alias=AliasChoices("type", "task_type")),
     search: Optional[str] = Query(None),
     db: Session = Depends(get_db)
 ):

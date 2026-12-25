@@ -107,14 +107,13 @@ test.describe('Image Editor core', () => {
   test('edit → Apply → reload replays the recipe; Export renders a derivative', async ({ page }) => {
     test.setTimeout(120_000);
 
+    // Own asset: the first test saves a recipe for srcName, and loading that
+    // asset here would replay the saved exposure instead of the default.
+    const uiSrcName = `e2e-editor-ui-${uniqueId}.png`;
+    await apiUploadFile(uiSrcName, TEST_FILES.image.buffer, TEST_FILES.image.mime);
+    cleanupPaths.push(uiSrcName);
     const catalog = await apiFetchMediaCatalog();
-    let asset = catalog.find((a: any) => a.file_path === srcName);
-    if (!asset) {
-      await apiUploadFile(srcName, TEST_FILES.image.buffer, TEST_FILES.image.mime);
-      cleanupPaths.push(srcName);
-      const retry = await apiFetchMediaCatalog();
-      asset = retry.find((a: any) => a.file_path === srcName);
-    }
+    const asset = catalog.find((a: any) => a.file_path === uiSrcName);
     expect(asset, 'source asset should be catalogued').toBeTruthy();
 
     await page.goto(`/editor/${asset.id}`);

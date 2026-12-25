@@ -175,7 +175,11 @@ class TestTasksRouter:
         assert recorded["args"] == ("clip.mp4", "thumbnail")
 
     def test_process_forwards_upscale_params(self, client, monkeypatch):
-        """The upscale controls (map #57/#59) reach the Celery task as kwargs."""
+        """The upscale controls (map #57/#59) reach the Celery task as kwargs.
+
+        ``upscale`` itself is rejected here since #158 (served exclusively via
+        POST /api/upscale); ``video_upscale`` still forwards the same params.
+        """
         class _FakeAsyncResult:
             id = "upscale-task-id"
             status = "PENDING"
@@ -192,11 +196,11 @@ class TestTasksRouter:
         )
 
         res = client.post(
-            "/api/tasks/process?path=photo.png&task_type=upscale"
+            "/api/tasks/process?path=photo.png&task_type=video_upscale"
             "&denoise=0.5&controlnet_weight=0.9&hdr=0.4&fractality=0.6&prompt=sharp+details"
         )
         assert res.status_code == 200
-        assert recorded["args"] == ("photo.png", "upscale")
+        assert recorded["args"] == ("photo.png", "video_upscale")
         assert recorded["kwargs"] == {
             "denoise": 0.5,
             "controlnet_weight": 0.9,
