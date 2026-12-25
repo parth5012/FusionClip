@@ -1,0 +1,111 @@
+{
+  "rows": [
+    {
+      "id": "PROTO-1",
+      "area": "Editor prototype route (#120)",
+      "situation": "/editor-prototype renders throwaway banner and variant switcher (A/B/C buttons, prev/next), and ?v=b|c deep-links land on the requested variant while unknown values fall back to A",
+      "spec": "18-prototypes.spec.ts",
+      "test": "prototype route renders switcher and honours ?v= initial variant"
+    },
+    {
+      "id": "PROTO-2",
+      "area": "Editor prototype switcher keyboard",
+      "situation": "ArrowRight/ArrowLeft cycle prototype variants (with wrap-around) when focus is outside inputs, and are ignored while focus is inside a slider input",
+      "spec": "18-prototypes.spec.ts",
+      "test": "prototype switcher Arrow keys switch variants and ignore keys from inputs"
+    },
+    {
+      "id": "PROTO-3",
+      "area": "Editor prototype variants B/C",
+      "situation": "Variant B light/color/grain-crop tabs swap the drawer controls, and Variant C adjust/crop/export steps swap sliders, rotate control, and recipe JSON",
+      "spec": "18-prototypes.spec.ts",
+      "test": "prototype Variant B tabs and Variant C steps render their controls"
+    },
+    {
+      "id": "PROTO-4",
+      "area": "Editor prototype Variant A interactions",
+      "situation": "Variant A slider updates the recipe JSON, rotate +5° steps clamp at +45°, before/after toggle drops the CSS filter, and Apply/Export/Cancel only append local log lines (Cancel resets)",
+      "spec": "18-prototypes.spec.ts",
+      "test": "prototype Variant A slider, rotate clamp, before/after toggle and action log"
+    },
+    {
+      "id": "PROTO-5",
+      "area": "Production Upscale Studio mounting",
+      "situation": "Production Upscale Studio mounts upscale VariantA with source picker and mode toggle, and shows no PrototypeSwitcher, Magnific HUD (Variant B), or Batch Upscale Catalog (Variant C)",
+      "spec": "18-prototypes.spec.ts",
+      "test": "production Upscale Studio mounts Variant A only with no prototype switcher"
+    },
+    {
+      "id": "PROTO-6",
+      "area": "Production upscale Variant A precision mode",
+      "situation": "Switching the production upscale panel to precision mode swaps the creative fidelity cluster for SR engine/sharpness controls, and switching back restores it",
+      "spec": "18-prototypes.spec.ts",
+      "test": "production upscale Variant A precision mode swaps the control cluster"
+    },
+    {
+      "id": "PROTO-7",
+      "area": "Production editor Adjust panel gaps",
+      "situation": "Undo/redo start disabled on a fresh editor load, rotate steps clamp at ±45° in the canonical recipe JSON, and the crop-aspect select writes cropAspect into the recipe",
+      "spec": "18-prototypes.spec.ts",
+      "test": "production editor rotate clamp, crop aspect and initial undo/redo disabled state"
+    },
+    {
+      "id": "PROTO-8",
+      "area": "Production editor canvas before/after",
+      "situation": "The before/after toggle switches the preview between the filtered/rotated style and the true original (filter none, rotate 0deg), and back",
+      "spec": "18-prototypes.spec.ts",
+      "test": "production editor before/after toggle shows original filter and rotation"
+    },
+    {
+      "id": "PROTO-9",
+      "area": "Production editor Cancel",
+      "situation": "Cancel reverts unsaved edits to defaults when nothing is saved, and reverts to the latest saved version (replayed on reload) when one exists",
+      "spec": "18-prototypes.spec.ts",
+      "test": "production editor Cancel reverts to defaults then to saved version"
+    },
+    {
+      "id": "PROTO-10",
+      "area": "Production editor busy state",
+      "situation": "While Apply is in flight all editor controls (sliders, Apply/Cancel, undo) are disabled, and they re-enable after the save lands",
+      "spec": "18-prototypes.spec.ts",
+      "test": "production editor busy state disables controls during Apply"
+    },
+    {
+      "id": "PROTO-11",
+      "area": "Production editor load failures",
+      "situation": "Opening /editor/[id] for an unknown asset id or a non-image asset renders the editor-error card with the reason and no Adjust panel",
+      "spec": "18-prototypes.spec.ts",
+      "test": "production editor load failures show error card for missing and non-image assets"
+    },
+    {
+      "id": "PROTO-12",
+      "area": "Upscale prototype Variant B (Magnific HUD)",
+      "situation": "Upscale VariantB HUD, sample filmstrip, and parameter-inspector drawer controls",
+      "excluded": "Dead prototype code: frontend/src/components/UpscalePanel.tsx mounts only upscale/VariantA, and VariantB is imported nowhere in src (verified by grep), so these controls are unreachable in production and cannot be exercised E2E."
+    },
+    {
+      "id": "PROTO-13",
+      "area": "Upscale prototype Variant C (batch grid)",
+      "situation": "Upscale VariantC batch catalog cards, apply-to-all, and compare modal controls",
+      "excluded": "Dead prototype code: UpscalePanel.tsx mounts only upscale/VariantA and VariantC (hard-coded mock queue items, no API calls) is imported nowhere in src (verified by grep), so it is unreachable in production."
+    },
+    {
+      "id": "PROTO-14",
+      "area": "Production upscale PrototypeSwitcher switching",
+      "situation": "Switching upscale layouts A/B/C via PrototypeSwitcher inside the production Upscale Studio tab",
+      "excluded": "PrototypeSwitcher exists only on the throwaway /editor-prototype route (sole importer is components/editor-prototype/EditorPrototypePanel.tsx); UpscalePanel never renders it. Its switching is covered on the prototype route in PROTO-1/PROTO-2, and PROTO-5 pins its absence from production."
+    },
+    {
+      "id": "PROTO-15",
+      "area": "Editor prototype real persistence/export",
+      "situation": "Persisting, re-rendering, or exporting a real edited image from the /editor-prototype variants",
+      "excluded": "The prototype is explicitly throwaway CSS-only preview (#120: 'No persistence', local log lines only, picsum placeholder); the authoritative production path is /editor/[id], whose Apply/Export/reload fidelity is already covered by 11-image-editor.spec.ts EXIST-11-074."
+    },
+    {
+      "id": "PROTO-16",
+      "area": "Production editor keyboard shortcuts",
+      "situation": "Keyboard shortcuts (e.g. arrow-key variant switching or slider stepping) in the production /editor/[id] Adjust panel and canvas",
+      "excluded": "No such surface exists: grep for keydown/ArrowLeft/ArrowRight/onKeyDown in src/components/editor and src/app/editor returns no matches — the production editor registers no keyboard handlers. The only arrow-key handler is PrototypeSwitcher's, covered on the prototype route in PROTO-2."
+    }
+  ]
+}
