@@ -11,6 +11,7 @@ import base64
 import io
 import json
 import logging
+import math
 import mimetypes
 import os
 import re
@@ -268,6 +269,9 @@ def generate_text(
     key is configured) -> legacy mock fallback. Attaching media files triggers
     the Gemini Files API multimodal analysis pipeline.
     """
+    if not prompt.strip() and not files:
+        raise HTTPException(status_code=400, detail="A prompt is required when no files are attached")
+
     if is_colab_connected():
         return dispatch_gen_to_colab(
             task_type="text_generation",
@@ -286,9 +290,6 @@ def generate_text(
 
     if files:
         return _analyze_files(api_key, prompt, files, db)
-
-    if not prompt:
-        raise HTTPException(status_code=400, detail="A prompt is required when no files are attached")
 
     try:
         text = gemini_service.generate_text(api_key, prompt)
@@ -453,7 +454,7 @@ def generate_audio(
     _validate_safe_reference(reference, "reference")
 
     if duration is not None:
-        if duration < 0.5 or duration > 30.0:
+        if not math.isfinite(duration) or duration < 0.5 or duration > 30.0:
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid duration: must be between 0.5 and 30.0 seconds, got {duration}",
@@ -807,7 +808,7 @@ def generate_image(
             detail=f"Invalid steps: must be between 1 and 150, got {steps}",
         )
 
-    if scale < 0.0 or scale > 30.0:
+    if not math.isfinite(scale) or scale < 0.0 or scale > 30.0:
         raise HTTPException(
             status_code=400,
             detail=f"Invalid scale: must be between 0.0 and 30.0, got {scale}",
@@ -908,11 +909,12 @@ def generate_image(
 
 
 musicgen_pipeline = None
+musicgen_processor = None
 
 
 def load_musicgen_pipeline():
     """Load MusicGen pipeline with caching (legacy /api/generate/music path)."""
-    global musicgen_pipeline
+    global musicgen_pipeline, musicgen_processor
     if musicgen_pipeline is None:
         try:
             import torch
@@ -935,12 +937,14 @@ def generate_music(
     prompt: str = Query(..., description="Text prompt describing the music genre and style"),
     genre: str = Query("ambient", description="Music genre (e.g., ambient, rock, jazz, electronic)"),
     style: str = Query("cinematic", description="Musical style (e.g., cinematic, upbeat, melancholic)"),
-    duration: int = Query(30, description="Duration in seconds (10-300)"),
-    tempo: int = Query(120, description="Tempo in BPM"),
+    duration: int = Query(30, ge=10, le=300, description="Duration in seconds (10-300)"),
+    tempo: int = Query(120, ge=20, le=300, description="Tempo in BPM"),
     instrumentation: str = Query("piano", description="Primary instruments (comma-separated)"),
     db: Session = Depends(get_db)
 ):
     """Generate music using Meta's MusicGen via transformers, or offload to Colab."""
+    if not prompt.strip():
+        raise HTTPException(status_code=400, detail="A prompt is required for music generation")
     if is_colab_connected():
         return dispatch_gen_to_colab(
             task_type="music_generation",

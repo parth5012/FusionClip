@@ -193,7 +193,7 @@ def get_task_counts(db: Session = Depends(get_db)):
     # Redis Celery broker queue backlog
     redis_pending = 0
     if redis_client:
-        celery_queues = ["celery", "media.fast", "media.heavy"]
+        celery_queues = ["celery", "media.fast", "media.heavy", "media.gpu"]
         for q in celery_queues:
             try:
                 q_len = redis_client.llen(q)
@@ -370,7 +370,10 @@ def list_tasks(
         query = query.filter(Task.name == task_type)
     if search:
         query = query.filter(
-            Task.error.contains(search) | Task.traceback.contains(search)
+            Task.name.ilike(f"%{search}%")
+            | Task.task_id.ilike(f"%{search}%")
+            | Task.error.contains(search)
+            | Task.traceback.contains(search)
         )
 
     total = query.count()

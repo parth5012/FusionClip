@@ -54,7 +54,7 @@ async def upload_file(
             title=file.filename,
             file_path=object_name,
             file_size=len(file_bytes),
-            content_type=file.content_type,
+            content_type=file.content_type or "application/octet-stream",
             duration=0.0,
             embedding=embedding,
         )
@@ -100,11 +100,30 @@ def list_files(
 @router.delete("/api/storage/delete")
 def delete_file(
     path: str = Query(..., description="Absolute key of the object to delete"),
+    db: Session = Depends(get_db),
 ):
-    """Delete an object from MinIO."""
+    """Delete an object from MinIO and remove its MediaAsset database record(s)."""
     success = delete_object(path)
     if not success:
         raise HTTPException(status_code=500, detail="Failed to delete object from S3 storage")
+
+    try:
+        assets = db.query(MediaAsset).filter(MediaAsset.file_path == path).all()
+        for asset in assets:
+            # Remove any subtitle objects referenced by tracks before deleting the row
+            for track in getattr(asset, "subtitles", []) or []:
+                if getattr(track, "file_path", None):
+                    delete_object(track.file_path)
+            db.delete(asset)
+        # Clear dangling source_path pointers on derivative children
+        db.query(MediaAsset).filter(MediaAsset.source_path == path).update(
+            {MediaAsset.source_path: None}, synchronize_session=False
+        )
+        db.commit()
+    except Exception as db_err:
+        logger.error(f"Failed to clean DB rows for deleted object '{path}': {db_err}")
+        db.rollback()
+
     return {"message": f"Successfully deleted object matching key: {path}"}
 
 
@@ -113,8 +132,8 @@ def create_folder(
     folder_path: str = Query(..., description="Virtual directory structure path to create"),
 ):
     """Simulate filemanager folder creation by creating empty directory suffix object."""
-    clean_path = folder_path.strip("/")
-    if not clean_path:
+    clean_path = folder_path.strip().strip("/")
+    if not clean_path or not clean_path.strip():
         raise HTTPException(status_code=400, detail="Invalid folder path")
 
     # S3 folders are virtual, represented as keys ending with '/'

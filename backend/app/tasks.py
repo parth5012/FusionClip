@@ -104,6 +104,7 @@ def run_ffmpeg_with_progress(cmd, duration: float, task_id: str, celery_task=Non
     time_regex = __import__('re').compile(r"time=(\d+):(\d+):(\d+)\.(\d+)")
 
     db = SessionLocal()
+    process = None
     try:
         process = subprocess.Popen(
             cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1
@@ -136,10 +137,16 @@ def run_ffmpeg_with_progress(cmd, duration: float, task_id: str, celery_task=Non
                 except Exception as e:
                     logger.error(f"Failed to update progress for task {task_id}: {e}")
 
+        returncode = process.wait()
+        if returncode != 0:
+            raise RuntimeError(f"ffmpeg exited with code {returncode}")
+
     except subprocess.CalledProcessError as e:
         logger.error(f"FFmpeg process encountered error: {e}")
         raise
     finally:
+        if process is not None and process.stdout is not None:
+            process.stdout.close()
         db.close()
 
 def _handle_task_failure(task_id: str, e: Exception, max_retries: int) -> bool:
@@ -1126,6 +1133,7 @@ def export_batch_zip(self, paths, export_format="original"):
 
     zip_buffer = _io.BytesIO()
     processed = 0
+    used_names = set()
     try:
         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
             for idx, object_name in enumerate(paths, start=1):
@@ -1139,12 +1147,25 @@ def export_batch_zip(self, paths, export_format="original"):
                     except Exception as conv_err:
                         logger.warning(f"Conversion failed for {object_name}: {conv_err}; using original")
                 if raw:
-                    zf.writestr(arc_name, raw)
+                    unique_name = arc_name
+                    if unique_name in used_names:
+                        stem, dot, ext = arc_name.rpartition(".")
+                        counter = 1
+                        while unique_name in used_names:
+                            unique_name = f"{stem}_{counter}{dot}{ext}" if dot else f"{arc_name}_{counter}"
+                            counter += 1
+                    used_names.add(unique_name)
+                    zf.writestr(unique_name, raw)
                     processed += 1
+
+        if processed == 0:
+            raise RuntimeError("No readable objects were found to include in the batch export ZIP")
 
         zip_bytes = zip_buffer.getvalue()
         export_key = f"exports/batch_{task_id}.zip"
-        upload_object(zip_bytes, export_key, content_type="application/zip")
+        uploaded = upload_object(zip_bytes, export_key, content_type="application/zip")
+        if not uploaded:
+            raise RuntimeError(f"Failed to upload batch export archive to {export_key}")
         result = {
             "url": generate_url(export_key),
             "filename": f"batch_{task_id}.zip",
@@ -1168,7 +1189,19 @@ def export_batch_zip(self, paths, export_format="original"):
         return result
     except Exception as e:
         logger.error(f"Batch export task {task_id} failed: {e}")
-        self.update_state(state="FAILURE", meta={"error": str(e)})
+        db = SessionLocal()
+        try:
+            db_task = db.query(Task).filter(Task.task_id == task_id).first()
+            if db_task:
+                db_task.status = "FAILED"
+                db_task.error = str(e)
+                db.commit()
+        finally:
+            db.close()
+        redis_client.publish(
+            "task_updates",
+            json.dumps({"task_id": task_id, "status": "FAILED", "progress": 0, "error": str(e)}),
+        )
         raise
 
 
