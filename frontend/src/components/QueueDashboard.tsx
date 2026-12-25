@@ -664,6 +664,26 @@ export default function QueueDashboard() {
         </div>
       </div>
 
+      {/* Error banner for list / retry failures */}
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 bg-rose-950/50 border border-rose-800/80 text-rose-200 px-4 py-2.5 rounded-lg text-sm"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-xs text-rose-300 hover:text-white underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center bg-slate-900 border border-slate-800 p-4 rounded-lg">
         <div className="flex items-center gap-2 text-slate-300">
@@ -707,7 +727,10 @@ export default function QueueDashboard() {
             type="text"
             placeholder="Search tasks by name or error..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
             className="w-full bg-slate-950 border border-slate-700 pl-9 pr-3 py-1.5 rounded text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
           />
         </div>

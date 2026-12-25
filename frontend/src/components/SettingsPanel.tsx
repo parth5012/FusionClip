@@ -130,11 +130,11 @@ export default function SettingsPanel() {
     setTunnelError(null);
     setTogglingTunnel(true);
     try {
-      const saved = await configureColabTunnel(colabTunnel.endpointUrl, nextStatus);
+      const targetUrl = tunnelUrlInput.trim() || colabTunnel.endpointUrl;
+      const saved = await configureColabTunnel(targetUrl, nextStatus);
       setColabTunnel({ endpointUrl: saved.url, status: saved.status });
-      if (!tunnelTouched.current) {
-        setTunnelUrlInput(saved.url);
-      }
+      tunnelTouched.current = false;
+      setTunnelUrlInput(saved.url);
     } catch {
       setTunnelError('Failed to update tunnel connection state. Check that the backend is reachable.');
     } finally {
