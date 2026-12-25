@@ -1,0 +1,119 @@
+{
+  "rows": [
+    {
+      "id": "AUDIT-1",
+      "area": "Adversarial audit: secrets lifecycle",
+      "situation": "POST /api/settings/secrets reports updated providers, GET status exposes only configured+last4, DELETE flips configured and is idempotent, unknown provider returns 404, and no key material leaks via GET /api/settings",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "secrets lifecycle: save reports updated provider"
+    },
+    {
+      "id": "AUDIT-2",
+      "area": "Adversarial audit: secrets lifecycle",
+      "situation": "POST /api/settings with a secret.* key is refused with 400 directing callers to the secrets endpoint and the key is never persisted",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "settings API refuses secret.* keys"
+    },
+    {
+      "id": "AUDIT-3",
+      "area": "Adversarial audit: secrets lifecycle",
+      "situation": "POST /api/settings/secrets with an empty body or blank-only key values returns 400 No API key values supplied and leaves both providers unconfigured",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "secrets endpoints reject empty and blank-only"
+    },
+    {
+      "id": "AUDIT-4",
+      "area": "Adversarial audit: editor API validation",
+      "situation": "editor API: GET /recipes without source_path returns 422, traversal paths return 400 on GET recipes and POST render, unknown slider keys return 400, and POST /api/editor/render for a missing source returns 400 source_not_found",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "editor API refuses traversal paths"
+    },
+    {
+      "id": "AUDIT-5",
+      "area": "Adversarial audit: skin-enhance API validation",
+      "situation": "GET /api/skin-enhance/presets exposes modes/default/engines/the five flexible presets/slider ranges/video_supported=false, and direct POST validation refuses unsupported mode, preset outside flexible mode, unknown flexible preset, out-of-range slider, video input, traversal path, and missing source (round 1 drove this endpoint only through page.route mocks)",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "skin-enhance API surface and validation refuse"
+    },
+    {
+      "id": "AUDIT-6",
+      "area": "Adversarial audit: upscale validation",
+      "situation": "GET /api/upscale/status/{unknown} returns 404, the legacy ?path= dispatch refuses precision-mode bodies with 422, and an invalid scale factor returns 400",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "upscale status 404s unknown tasks"
+    },
+    {
+      "id": "AUDIT-7",
+      "area": "Adversarial audit: generation parameter validation",
+      "situation": "POST /api/generate/image refuses denoising_strength, unsupported scheduler, out-of-range steps and scale with 400; POST /api/generate/audio refuses unsupported type, out-of-range duration, and voice_clone without a reference with 400 (round 1 covered valid edge values and the tts/sfx/clone endpoints, never these two endpoints' guards)",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "generation image and audio parameter validation refuses"
+    },
+    {
+      "id": "AUDIT-8",
+      "area": "Adversarial audit: editor UI states",
+      "situation": "/editor/{unknown-id} renders the editor-error card stating the asset was not found in the catalog instead of a blank or crashed page",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "editor page for an unknown asset id shows the not-found error card"
+    },
+    {
+      "id": "AUDIT-9",
+      "area": "Adversarial audit: editor UI states",
+      "situation": "editor AdjustPanel rotate +/- step by 5 degrees, clamp at 45 degrees, and the crop-aspect select updates the live recipe JSON (round 1 drove only the exposure slider)",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "editor adjust panel rotate steps clamp"
+    },
+    {
+      "id": "AUDIT-10",
+      "area": "Adversarial audit: catalog UI states",
+      "situation": "when the media API fails, CatalogPanel renders the Query Integration Failure card with a Retry Query button, and retrying after the API recovers clears the error",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "catalog panel shows the query failure card"
+    },
+    {
+      "id": "AUDIT-11",
+      "area": "Adversarial audit: generation UI states",
+      "situation": "GenerationPanel SVD video tab keeps Trigger Generation disabled while the source-image field is empty and enables it once a file_path is typed",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "generation panel video tab keeps Trigger Generation disabled"
+    },
+    {
+      "id": "AUDIT-12",
+      "area": "Adversarial audit: storage edges",
+      "situation": "POST /api/storage/upload with a ../ folder stores the object under the traversal-prefixed key verbatim (characterized current behavior; no earlier spec uploads into a traversal folder)",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "storage upload accepts a traversal folder verbatim"
+    },
+    {
+      "id": "AUDIT-13",
+      "area": "Adversarial audit: storage edges",
+      "situation": "POST /api/storage/create-folder called twice for the same path is idempotent, returning the identical success body and path",
+      "spec": "20-adversarial-audit.spec.ts",
+      "test": "create-folder is idempotent for a duplicate path"
+    },
+    {
+      "id": "AUDIT-EX-1",
+      "area": "Adversarial audit: excluded dead code",
+      "situation": "second POST /api/tasks/{task_id}/retry handler (tasks.py line 425, RetryResponse shape, allows PENDING_RETRY) is unreachable dead code",
+      "excluded": "Dead code found by this audit: a second POST /api/tasks/{task_id}/retry handler was unreachable (FastAPI route order). Removed in this PR along with its RetryResponse model; the live handler is covered by TASKS-8 and TASKS-13."
+    },
+    {
+      "id": "AUDIT-EX-2",
+      "area": "Adversarial audit: excluded prototype surface",
+      "situation": "/editor-prototype route with A/B/C variants and the upscale VariantB/VariantC components",
+      "excluded": "The route source labels itself a throwaway #120 prototype superseded by the shipped /editor/[id] page, and UpscalePanel renders only VariantA. Prototype pixels are not a product surface; covering discarded layouts would freeze throwaway code into the suite."
+    },
+    {
+      "id": "AUDIT-EX-3",
+      "area": "Adversarial audit: excluded flaky UI path",
+      "situation": "PlayersPanel embedded-subtitle extraction UI state for a video with no subtitle streams ('No embedded subtitle tracks found')",
+      "excluded": "Reaching this state requires loading a real video through the player harness and driving its extract control under headless Chromium media playback, which is timing-flaky; the underlying API contract (extract on a trackless asset reports no tracks) is already covered by MEDIA-12. The remaining delta is one presentational string."
+    },
+    {
+      "id": "AUDIT-EX-4",
+      "area": "Adversarial audit: excluded duplicate validation",
+      "situation": "CatalogPanel per-asset tag-add inline errors for comma-containing and over-64-character tag names",
+      "excluded": "These are client-side mirrors of server validation already covered at the API level by MEDIA-3 (empty, whitespace, and comma names rejected; unknown delete 404). The UI delta is two presentational strings over the same rule; a future catalog-tag UI sweep can absorb it."
+    }
+  ]
+}
