@@ -39,14 +39,16 @@ export default function BeforeAfterModal({
   const afterImgRef = useRef<HTMLImageElement | null>(null);
 
   const [pos, setPos] = useState(50); // divider position in %
+  const posRef = useRef(50);
   const draggingRef = useRef(false);
 
   const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
   const applyPos = useCallback((pct: number) => {
     const p = clamp(pct);
+    posRef.current = p;
     setPos(p);
-    if (beforeLayerRef.current) beforeLayerRef.current.style.width = `${p}%`;
+    if (beforeLayerRef.current) beforeLayerRef.current.style.clipPath = `inset(0 ${100 - p}% 0 0)`;
     if (dividerRef.current) dividerRef.current.style.left = `${p}%`;
     if (handleRef.current) handleRef.current.style.left = `${p}%`;
   }, []);
@@ -88,23 +90,29 @@ export default function BeforeAfterModal({
 
       const S = 420; // canvas backing
       const Z = 2.2;
-      const viewW = S / Z;
-      const viewH = S / Z;
 
-      const srcW = beforeImg.naturalWidth;
-      const srcH = beforeImg.naturalHeight;
-      const sx = Math.min(srcW - viewW, Math.max(0, fx * srcW - viewW / 2));
-      const sy = Math.min(srcH - viewH, Math.max(0, fy * srcH - viewH / 2));
+      const sampleRect = (img: HTMLImageElement) => {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        // Sample a square region so drawing into the 1:1 SxS lens preserves aspect ratio.
+        const side = Math.min(w, h, Math.max(1, Math.min(w, h) / Z));
+        const sx = Math.min(Math.max(0, w - side), Math.max(0, fx * w - side / 2));
+        const sy = Math.min(Math.max(0, h - side), Math.max(0, fy * h - side / 2));
+        return { sx, sy, viewW: side, viewH: side };
+      };
+
+      const a = sampleRect(afterImg);
+      const b = sampleRect(beforeImg);
 
       ctx.clearRect(0, 0, S, S);
       // after fills the whole lens
-      ctx.drawImage(afterImg, sx, sy, viewW, viewH, 0, 0, S, S);
-      // before clipped to the divider
+      ctx.drawImage(afterImg, a.sx, a.sy, a.viewW, a.viewH, 0, 0, S, S);
+      // before clipped to the divider (read posRef to avoid stale closure during drags)
       ctx.save();
       ctx.beginPath();
-      ctx.rect(0, 0, S * (pos / 100), S);
+      ctx.rect(0, 0, S * (posRef.current / 100), S);
       ctx.clip();
-      ctx.drawImage(beforeImg, sx, sy, viewW, viewH, 0, 0, S, S);
+      ctx.drawImage(beforeImg, b.sx, b.sy, b.viewW, b.viewH, 0, 0, S, S);
       ctx.restore();
 
       // position lens above pointer
@@ -112,7 +120,7 @@ export default function BeforeAfterModal({
       lens.style.left = `${fx * rect.width}px`;
       lens.style.top = `${Math.max(80, fy * rect.height - 48)}px`;
     },
-    [beforeUrl, afterUrl, pos]
+    []
   );
 
   const hideLens = useCallback(() => {
@@ -140,6 +148,9 @@ export default function BeforeAfterModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-sm p-4"
       onClick={onClose}
     >
@@ -211,8 +222,8 @@ export default function BeforeAfterModal({
           {/* Before (clipped) */}
           <div
             ref={beforeLayerRef}
-            className="absolute inset-0 overflow-hidden"
-            style={{ width: '50%' }}
+            className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none"
+            style={{ clipPath: 'inset(0 50% 0 0)' }}
           >
             <img
               src={beforeUrl}

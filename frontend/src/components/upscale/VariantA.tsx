@@ -331,7 +331,7 @@ export default function VariantA() {
           setQueue((prev) =>
             prev.map((q) => {
               if (q.taskId !== item.taskId) return q;
-              const updated: QueueItem = {
+              return {
                 ...q,
                 status: nextStatus,
                 progress: status.progress ?? q.progress,
@@ -344,20 +344,19 @@ export default function VariantA() {
                         : 'Diffusing tiles (SDXL + ControlNet-Tile)')
                     : undefined,
               };
-              if (nextStatus === 'completed' && status.result_url) {
-                setCompare({
-                  beforeUrl: q.previewUrl,
-                  afterUrl: status.result_url,
-                  beforeLabel: `Original 1x — ${q.name}`,
-                  afterLabel:
-                    q.mode === 'precision'
-                      ? `Upscaled ${q.targetScale} • ${q.engine?.toUpperCase() || 'HAT'} (sharp ${q.sharpness ?? 0} · grain ${q.grain ?? 0})`
-                      : `Upscaled ${q.targetScale} • SDXL-Tile (${q.preset})`,
-                });
-              }
-              return updated;
             })
           );
+          if (nextStatus === 'completed' && status.result_url) {
+            setCompare({
+              beforeUrl: item.previewUrl,
+              afterUrl: status.result_url,
+              beforeLabel: `Original 1x — ${item.name}`,
+              afterLabel:
+                item.mode === 'precision'
+                  ? `Upscaled ${item.targetScale} • ${item.engine?.toUpperCase() || 'HAT'} (sharp ${item.sharpness ?? 0} · grain ${item.grain ?? 0})`
+                  : `Upscaled ${item.targetScale} • SDXL-Tile (${item.preset})`,
+            });
+          }
         } catch {
           /* transient poll failure — next tick retries */
         }

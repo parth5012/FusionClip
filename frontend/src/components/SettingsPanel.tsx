@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../store/useStore';
-import { deleteSecret, fetchSecretStatus, saveSecrets, SaveSecretsPayload, configureColabTunnel, fetchColabTunnelState } from '../utils/api';
+import { deleteSecret, fetchSecretStatus, saveSecrets, SaveSecretsPayload, configureColabTunnel, fetchColabTunnelState, fetchTunnelSettings } from '../utils/api';
 import {
   Key,
   Shield,
@@ -111,11 +111,12 @@ export default function SettingsPanel() {
     setTunnelError(null);
     setSavingTunnel(true);
     try {
-      // Persist the endpoint URL, keeping the current connection intent.
-      const saved = await configureColabTunnel(tunnelUrlInput.trim(), colabTunnel.status);
-      setColabTunnel({ endpointUrl: saved.url, status: saved.status });
+      // Preserve server-persisted intent (never fall back to metrics-resolved offline status).
+      const persisted = await fetchTunnelSettings();
+      const saved = await configureColabTunnel(tunnelUrlInput.trim(), persisted.status);
       tunnelTouched.current = false;
       setTunnelUrlInput(saved.url);
+      await refreshTunnelState();
       setSavedTunnel(true);
       setTimeout(() => setSavedTunnel(false), 3000);
     } catch {

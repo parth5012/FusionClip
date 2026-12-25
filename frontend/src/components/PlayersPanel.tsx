@@ -103,7 +103,9 @@ export default function PlayersPanel() {
 
   // Latest clip published by the generation panel (with voice-clone markers).
   const waveAudio = useStore((s) => s.waveAudio);
+  const setWaveAudio = useStore((s) => s.setWaveAudio);
   const waveAudioRef = useRef(waveAudio);
+  const subRequestIdRef = useRef(0);
 
   useEffect(() => {
     waveAudioRef.current = waveAudio;
@@ -162,6 +164,7 @@ export default function PlayersPanel() {
 
   // Hand-off from the generation panel for locally generated video (#102).
   const genVideo = useStore((s) => s.genVideo);
+  const setGenVideo = useStore((s) => s.setGenVideo);
   useEffect(() => {
     if (genVideo?.url) {
       setVideoUrl(genVideo.url);
@@ -175,6 +178,7 @@ export default function PlayersPanel() {
   // Load and destroy Wavesurfer instance
   useEffect(() => {
     let ws: any = null;
+    let cancelled = false;
     
     const initWaveSurfer = async () => {
       try {
@@ -184,7 +188,7 @@ export default function PlayersPanel() {
         // declared in wavesurfer.js's own `exports` map.
         const { default: RegionsPlugin } = await import('wavesurfer.js/dist/plugins/regions.esm.js');
         
-        if (!audioContainerRef.current) return;
+        if (cancelled || !audioContainerRef.current) return;
         
         // Clean up previous wavesurfer instances inside the container 
         audioContainerRef.current.innerHTML = '';
@@ -225,7 +229,9 @@ export default function PlayersPanel() {
 
         ws.on('play', () => setIsAudioPlaying(true));
         ws.on('pause', () => setIsAudioPlaying(false));
+        ws.on('finish', () => setIsAudioPlaying(false));
       } catch (err: any) {
+        if (cancelled) return;
         console.error('Wavesurfer initialization error:', err);
         setAudioError('Failed to initialize Audio Player. Using fallback visualizer.');
       }
@@ -234,6 +240,7 @@ export default function PlayersPanel() {
     initWaveSurfer();
 
     return () => {
+      cancelled = true;
       if (ws) {
         ws.destroy();
       }
@@ -295,7 +302,9 @@ export default function PlayersPanel() {
       }
       const url = URL.createObjectURL(file);
       audioBlobUrlRef.current = url;
+      setWaveAudio(null);
       setAudioUrl(url);
+      e.target.value = '';
     }
   };
 
@@ -406,6 +415,8 @@ export default function PlayersPanel() {
   };
 
   const handleSelectLibraryVideo = async (assetIdStr: string) => {
+    const reqId = ++subRequestIdRef.current;
+    setGenVideo(null);
     if (!assetIdStr) {
       setActiveAssetId(null);
       setVideoUrl('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
@@ -426,6 +437,7 @@ export default function PlayersPanel() {
     // Fetch existing subtitles for this asset
     try {
       const tracks = await fetchAssetSubtitles(assetId);
+      if (reqId !== subRequestIdRef.current) return;
       const mapped = tracks.map((t) => ({
         id: String(t.id),
         label: t.label,
@@ -441,6 +453,7 @@ export default function PlayersPanel() {
         setSubtitlesEnabled(false);
       }
     } catch (err) {
+      if (reqId !== subRequestIdRef.current) return;
       console.warn('Could not fetch subtitles for asset:', err);
       setSubtitleTracks([]);
       setActiveSubtitleId(null);
@@ -835,6 +848,9 @@ export default function PlayersPanel() {
                 onClick={handleVideoPlayPause}
                 onTimeUpdate={handleVideoTimeUpdate}
                 onLoadedMetadata={handleVideoLoadedMetadata}
+                onPlay={() => setIsVideoPlaying(true)}
+                onPause={() => setIsVideoPlaying(false)}
+                onEnded={() => setIsVideoPlaying(false)}
                 className="w-full h-full object-contain cursor-pointer"
                 playsInline
               >
