@@ -62,6 +62,8 @@ export default function Header() {
           onClick={toggleSidebar}
           className="p-1 px-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded transition"
           title="Toggle sidebar"
+          aria-label="Toggle sidebar"
+          aria-expanded={sidebarOpen}
         >
           <Menu className="w-5 h-5" />
         </button>

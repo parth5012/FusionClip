@@ -461,8 +461,13 @@ export default function QueueDashboard() {
     }
   }, [backfillCounts]);
 
+  const tasksRequestIdRef = useRef(0);
+  const filtersRef = useRef({ page, statusFilter, typeFilter, searchQuery });
+  filtersRef.current = { page, statusFilter, typeFilter, searchQuery };
+
   // Fetch tasks list
   const loadTasks = useCallback(async () => {
+    const reqId = ++tasksRequestIdRef.current;
     setLoading(true);
     setError(null);
     try {
@@ -474,13 +479,17 @@ export default function QueueDashboard() {
         typeFilter || undefined,
         searchQuery || undefined
       );
+      if (reqId !== tasksRequestIdRef.current) return;
       setTasks(data.tasks);
       setTotal(data.total);
     } catch (err: unknown) {
+      if (reqId !== tasksRequestIdRef.current) return;
       const message = err instanceof Error ? err.message : 'Failed to load tasks';
       setError(message);
     } finally {
-      setLoading(false);
+      if (reqId === tasksRequestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [page, pageSize, statusFilter, typeFilter, searchQuery]);
 
@@ -548,7 +557,15 @@ export default function QueueDashboard() {
           const update = JSON.parse(event.data);
           if (!update || !update.task_id) return;
 
-          setTasks((prevTasks) => applyTaskUpdate(prevTasks, update));
+          setTasks((prevTasks) => {
+            const exists = prevTasks.some((t) => t.task_id === update.task_id);
+            const f = filtersRef.current;
+            const unfilteredFirstPage = !f.statusFilter && !f.typeFilter && !f.searchQuery && f.page === 1;
+            if (!exists && !unfilteredFirstPage) {
+              return prevTasks;
+            }
+            return applyTaskUpdate(prevTasks, update);
+          });
 
           const statusUpper = (update.status || '').toUpperCase();
           if (

@@ -373,29 +373,6 @@ export async function updateAssetTags(
   return res.json();
 }
 
-/* Provider API keys */
-export async function getApiKey(provider: string): Promise<{ key: string | null }> {
-  const url = `${API_BASE_URL}/api/config/${provider}`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error('Failed to fetch API key');
-  }
-  return res.json();
-}
-
-export async function setApiKey(provider: string, key: string): Promise<{ message: string }> {
-  const url = `${API_BASE_URL}/api/config/${provider}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key }),
-  });
-  if (!res.ok) {
-    throw new Error('Failed to set API key');
-  }
-  return res.json();
-}
-
 /* ── Provider API keys (encrypted server-side) ────────────────────────── */
 
 export type SecretProvider = 'gemini' | 'elevenlabs';

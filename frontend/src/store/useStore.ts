@@ -85,10 +85,6 @@ interface AppState {
   pushMetricsHistory: (point: ColabMetricsHistoryPoint) => void;
   clearMetricsHistory: () => void;
 
-  // Upscaler — file currently being upscaled (set from FileManager / catalog)
-  upscaleTarget: string | null;
-  setUpscaleTarget: (path: string | null) => void;
-
   // Skin Enhancer — file opened in the enhance panel (FileManager per-asset action)
   skinTarget: SkinTarget | null;
   setSkinTarget: (target: SkinTarget | null) => void;
@@ -140,9 +136,6 @@ export const useStore = create<AppState>()(
           colabMetricsHistory: [...state.colabMetricsHistory.slice(-119), point],
         })),
       clearMetricsHistory: () => set({ colabMetricsHistory: [] }),
-
-      upscaleTarget: null,
-      setUpscaleTarget: (upscaleTarget) => set({ upscaleTarget }),
 
       skinTarget: null,
       setSkinTarget: (skinTarget) => set({ skinTarget }),
