@@ -1385,3 +1385,35 @@ itself: `three faces cost 3 DiffBIR loads; batching is the whole point of restor
 - `npx tsc --noEmit` clean; `node e2e/check-coverage.mjs` 171/171.
 - Live probes: dispatcher thumbnail task reaches SUCCESS; type filter works
   via both `type` and `task_type` params.
+
+## 2026-12-25: E2E coverage swarm round 2 — adversarial audit + remaining surfaces
+
+### Iteration Status: Done
+
+- Round 1's 171/171 was inventoried-coverage, not completeness. Three
+  round-2 workers audited prototypes, remaining surfaces, and diffed every
+  backend route + frontend panel against the manifest. Found 38 additional
+  situations (53 rows incl. exclusions): **224 total** (196 by test,
+  28 excluded with reasons).
+- New specs: `18-prototypes` (editor-prototype route + production editor
+  gaps; upscale VariantB/C verified dead code), `19-remaining-surfaces`
+  (skin presets API, header badge matrix, subtitle selector, frame-step
+  seeking, volume/mute state, drag-and-drop upload, BeforeAfterModal),
+  `20-adversarial-audit` (secrets direct-API lifecycle, settings secret.*
+  rejection, editor/skin/upscale/generation validation edges, catalog
+  error+retry, storage traversal characterization).
+- **Product fixes from round 2**: PlayersPanel `stepFrame` now reads
+  duration from the element (React state can lag after dev StrictMode
+  remount, clamping every step to 0 — proven by probe + e2e). Removed the
+  unreachable duplicate `POST /api/tasks/{task_id}/retry` handler and its
+  RetryResponse model (FastAPI serves the first registration; unit tests
+  green 61/61 in the touched subset).
+- Test-environment learnings (documented in specs): Chromium cannot seek
+  in plain intercepted responses — the frame-step test serves a Range-aware
+  (206) MP4; POST /api/colab/metrics leaks colab:connected=true (spec 17
+  disconnects in afterAll; spec 20 drains the pending queue).
+
+### Verification:
+- Specs 18/19/20 green individually; full-suite gate run recorded in PRs.
+- Backend pytest subset (tasks/queue/logs/smoke): 61 passed.
+- `tsc --noEmit` clean; coverage checker 100% on every branch combination.
