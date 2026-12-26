@@ -249,7 +249,7 @@ test.describe('Round 3 backend: storage, export, and CORS', () => {
     expect(emptyUpload.status()).toBe(422);
   });
 
-  test('storage delete removes S3 object (characterizes orphan DB row)', async ({ request }) => {
+  test('storage delete removes both S3 object and MediaAsset DB row', async ({ request }) => {
     const name = uniqueName('r3-del-sync');
     const uploaded = await uploadImage(request, `${name}.png`);
     const delRes = await request.delete(`${API_URL}/api/storage/delete`, {
@@ -262,10 +262,10 @@ test.describe('Round 3 backend: storage, export, and CORS', () => {
     const s3Keys = (listBody.files || listBody || []).map((f: any) => f.path || f.key || f.name);
     expect(s3Keys.some((k: string) => k && k.includes(name))).toBe(false);
 
-    // Characterize: storage/delete currently only deletes from S3, leaving MediaAsset row in Postgres
+    // Aligned with PR #178: storage/delete now removes the MediaAsset row from Postgres
     const mediaRes = await request.get(`${API_URL}/api/media?limit=200`);
     const mediaItems = await mediaRes.json();
-    expect(mediaItems.some((a: any) => a.id === uploaded.id)).toBe(true);
+    expect(mediaItems.some((a: any) => a.id === uploaded.id)).toBe(false);
   });
 
   test('export status/download return 404 for non-export task ids and batch remaps validation errors to 400', async ({ request }) => {

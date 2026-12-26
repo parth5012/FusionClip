@@ -52,9 +52,9 @@
     {
       "id": "R3BE-8",
       "area": "Storage",
-      "situation": "DELETE /api/storage/delete removes S3 object (characterizes orphan MediaAsset DB row)",
+      "situation": "DELETE /api/storage/delete removes both S3 object and MediaAsset DB row",
       "spec": "21-backend-round3.spec.ts",
-      "test": "storage delete removes S3 object (characterizes orphan DB row)"
+      "test": "storage delete removes both S3 object and MediaAsset DB row"
     },
     {
       "id": "R3BE-9",
