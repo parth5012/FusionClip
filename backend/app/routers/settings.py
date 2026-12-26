@@ -134,6 +134,8 @@ def configure_colab(
     _set_config(db, "colab_tunnel_status", status)
 
     db.commit()
+    if status != "running":
+        redis_client.delete("colab:connected")
     return {"status": "SUCCESS", "colab_url": url, "colab_status": status}
 
 
@@ -184,6 +186,7 @@ async def websocket_colab_endpoint(websocket: WebSocket, token: str = Query(None
     _set_config(db, "colab_tunnel_status", "running")
     db.commit()
     
+    redis_client.set("colab:ws_active", "true")
     redis_client.set("colab:connected", "true")
 
     # Background task to poll Redis for task dispatches and relay to client WebSocket
@@ -211,7 +214,14 @@ async def websocket_colab_endpoint(websocket: WebSocket, token: str = Query(None
     try:
         while True:
             data = await websocket.receive_text()
-            payload = json.loads(data)
+            try:
+                payload = json.loads(data)
+            except ValueError:
+                await websocket.send_text(json.dumps({"type": "error", "detail": "Invalid JSON frame"}))
+                continue
+            if not isinstance(payload, dict):
+                await websocket.send_text(json.dumps({"type": "error", "detail": "Expected JSON object frame"}))
+                continue
             msg_type = payload.get("type")
 
             if msg_type == "metrics":
@@ -298,8 +308,14 @@ async def websocket_colab_endpoint(websocket: WebSocket, token: str = Query(None
         logger.error(f"WebSocket error in Colab: {e}")
     finally:
         listener_task.cancel()
-        _set_config(db, "colab_tunnel_status", "disconnected")
-        db.commit()
+        try:
+            db.rollback()
+            _set_config(db, "colab_tunnel_status", "disconnected")
+            db.commit()
+        except Exception as cleanup_err:
+            logger.error(f"Failed to reset Colab tunnel status on disconnect: {cleanup_err}")
+            db.rollback()
+        redis_client.delete("colab:ws_active")
         redis_client.set("colab:connected", "false")
 
 @router.get("/api/colab/tasks/pending")
@@ -375,7 +391,10 @@ def colab_update_metrics_http(
     _set_config(db, "colab_tunnel_status", "running")
     db.commit()
         
-    redis_client.set("colab:connected", "true")
+    if redis_client.get("colab:ws_active") == b"true":
+        redis_client.set("colab:connected", "true")
+    else:
+        redis_client.set("colab:connected", "true", ex=15)
     return {"status": "SUCCESS"}
 
 @router.get("/api/colab/metrics")
