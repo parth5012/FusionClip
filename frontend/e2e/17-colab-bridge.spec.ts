@@ -384,7 +384,7 @@ test.describe('Colab Compute Bridge', () => {
     expect(result.closed).toBe(true);
   });
 
-  test('ws/colab closes and marks the tunnel disconnected after a malformed message', async ({
+  test('ws/colab sends error frame on malformed message and disconnects cleanly on close', async ({
     page,
   }) => {
     const snapshot = await snapshotTunnel();
@@ -393,17 +393,32 @@ test.describe('Colab Compute Bridge', () => {
 
       const result = await page.evaluate(
         async ({ wsUrl, token }: { wsUrl: string; token: string }) => {
-          return new Promise<{ opened: boolean; closed: boolean }>((resolve) => {
+          return new Promise<{ opened: boolean; errorFrame: unknown; stayedOpen: boolean }>((resolve) => {
             const ws = new WebSocket(`${wsUrl}?token=${encodeURIComponent(token)}`);
             let opened = false;
-            const timer = setTimeout(() => resolve({ opened, closed: false }), 8000);
+            const timer = setTimeout(() => {
+              ws.close();
+              resolve({ opened, errorFrame: null, stayedOpen: false });
+            }, 8000);
             ws.onopen = () => {
               opened = true;
               ws.send('this is not json');
             };
+            ws.onmessage = (evt) => {
+              clearTimeout(timer);
+              const stayedOpen = ws.readyState === WebSocket.OPEN;
+              let errorFrame: unknown = evt.data;
+              try {
+                errorFrame = JSON.parse(String(evt.data));
+              } catch {
+                // leave raw string
+              }
+              ws.close();
+              resolve({ opened, errorFrame, stayedOpen });
+            };
             ws.onclose = () => {
               clearTimeout(timer);
-              resolve({ opened, closed: true });
+              resolve({ opened, errorFrame: null, stayedOpen: false });
             };
           });
         },
@@ -411,7 +426,8 @@ test.describe('Colab Compute Bridge', () => {
       );
 
       expect(result.opened).toBe(true);
-      expect(result.closed).toBe(true);
+      expect(result.stayedOpen).toBe(true);
+      expect(result.errorFrame).toEqual({ type: 'error', detail: 'Invalid JSON frame' });
 
       await expect
         .poll(() => apiGetSettings().then((s) => s.colab_tunnel_status), { timeout: 10_000 })

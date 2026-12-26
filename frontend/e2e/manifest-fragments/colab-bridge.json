@@ -72,9 +72,9 @@
   {
     "id": "COLAB-11",
     "area": "Colab Bridge",
-    "situation": "ws/colab closes after a malformed (non-JSON) message and marks the tunnel disconnected",
+    "situation": "ws/colab sends an error frame and stays open after a malformed (non-JSON) message, then marks disconnected on close",
     "spec": "17-colab-bridge.spec.ts",
-    "test": "ws/colab closes and marks the tunnel disconnected after a malformed message"
+    "test": "ws/colab sends error frame on malformed message and disconnects cleanly on close"
   },
   {
     "id": "COLAB-12",
